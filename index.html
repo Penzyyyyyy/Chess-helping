@@ -32,7 +32,6 @@
       padding: 12px;
     }
 
-    /* Simple Hub / Landing */
     .hub {
       width: 100%;
       max-width: 420px;
@@ -46,16 +45,8 @@
       gap: 14px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.4);
     }
-    .hub-title {
-      font-size: 20px;
-      font-weight: 800;
-      text-align: center;
-    }
-    .hub-sub {
-      font-size: 13px;
-      color: var(--text-muted);
-      text-align: center;
-    }
+    .hub-title { font-size: 20px; font-weight: 800; text-align: center; }
+    .hub-sub { font-size: 13px; color: var(--text-muted); text-align: center; }
     .mode-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -68,13 +59,12 @@
     .mode-name { font-size: 16px; font-weight: 700; }
     .mode-desc { font-size: 13px; color: var(--text-muted); line-height: 1.35; }
 
-    /* App */
     .app {
       display: none;
-      grid-template-columns: minmax(300px, 560px) 320px;
+      grid-template-columns: minmax(300px, 560px) 335px;
       gap: 16px;
       width: 100%;
-      max-width: 920px;
+      max-width: 935px;
       align-items: start;
     }
     .app.active { display: grid; }
@@ -117,6 +107,8 @@
       overflow: hidden;
       box-shadow: 0 8px 24px rgba(0,0,0,0.45);
       user-select: none;
+      background-size: cover;
+      background-position: center;
     }
     .board {
       display: grid;
@@ -132,12 +124,12 @@
       justify-content: center;
       cursor: pointer;
     }
-    .sq.light { background: var(--sq-light); }
-    .sq.dark { background: var(--sq-dark); }
-    .sq.last.light { background: var(--sq-last-light); }
-    .sq.last.dark { background: var(--sq-last-dark); }
+    .sq.light.solid { background: var(--sq-light); }
+    .sq.dark.solid { background: var(--sq-dark); }
+    .sq.last.light { background: rgba(245, 246, 130, 0.72); }
+    .sq.last.dark { background: rgba(185, 202, 67, 0.72); }
     .sq.sel { box-shadow: inset 0 0 0 3px rgba(255, 255, 0, 0.9); }
-    .sq.check { background: radial-gradient(circle, #ff4d4d 0%, #c62828 70%, transparent 100%), var(--sq-dark); }
+    .sq.check { background: radial-gradient(circle, rgba(255,77,77,0.95) 0%, rgba(198,40,40,0.75) 70%, transparent 100%); }
 
     .coord {
       position: absolute;
@@ -145,6 +137,7 @@
       font-weight: 700;
       pointer-events: none;
       line-height: 1;
+      text-shadow: 0 1px 1px rgba(0,0,0,0.35);
     }
     .coord.r { top: 2px; left: 3px; }
     .coord.f { bottom: 2px; right: 3px; }
@@ -152,8 +145,9 @@
     .sq.dark .coord { color: var(--sq-light); }
 
     .piece-img {
-      width: 88%;
-      height: 88%;
+      width: 90%;
+      height: 90%;
+      object-fit: contain;
       pointer-events: none;
       z-index: 2;
       filter: drop-shadow(0 2px 1.5px rgba(0,0,0,0.35));
@@ -164,7 +158,7 @@
       width: 26%;
       height: 26%;
       border-radius: 50%;
-      background: rgba(0,0,0,0.2);
+      background: rgba(0,0,0,0.22);
       pointer-events: none;
       z-index: 3;
     }
@@ -173,7 +167,7 @@
       width: 88%;
       height: 88%;
       border-radius: 50%;
-      border: 5px solid rgba(0,0,0,0.2);
+      border: 5px solid rgba(0,0,0,0.22);
       pointer-events: none;
       z-index: 3;
     }
@@ -216,7 +210,62 @@
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 
-    /* Setup palette (Chess.com style) */
+    .theme-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .theme-field { display: flex; flex-direction: column; gap: 3px; }
+    .theme-label { font-size: 10px; color: var(--text-muted); font-weight: 700; }
+    select.theme-select {
+      background: var(--bg-panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px;
+      font-size: 12px;
+    }
+
+    .eval-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .eval-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .eval-tag {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-hover);
+      color: #fff;
+    }
+    .eval-sub { font-size: 12px; color: var(--text-muted); line-height: 1.35; }
+    .mate-banner {
+      display: none;
+      background: #4b2323;
+      border: 1px solid #ca3431;
+      color: #ffe6e6;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .mate-banner.show { display: block; }
+
     .setup-box {
       display: none;
       flex-direction: column;
@@ -251,7 +300,7 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 8px;
-      max-height: 190px;
+      max-height: 170px;
       overflow-y: auto;
       font-size: 13px;
       line-height: 1.6;
@@ -296,25 +345,23 @@
 </head>
 <body>
 
-  <!-- Simple Entry Hub -->
   <div class="hub" id="hub">
     <div class="hub-title">♟ Chess</div>
     <div class="hub-sub">Выберите режим для входа</div>
 
     <div class="mode-card">
       <div class="mode-name">1. Игра с самим собой</div>
-      <div class="mode-desc">Простой режим без авто-ходов бота. Мгновенные ходы и кнопка «Подсказка».</div>
+      <div class="mode-desc">Без авто-ходов бота, мгновенные ходы, подсказка и детектор мата в 1–3 хода.</div>
       <button class="btn btn-primary" id="enterSelfPlayBtn">Войти в игру</button>
     </div>
 
     <div class="mode-card">
       <div class="mode-name">2. Свободная расстановка</div>
-      <div class="mode-desc">Расставьте любые фигуры как в редакторе доски, выберите чей ход и начните партию.</div>
+      <div class="mode-desc">Расстановка как в Chess.com + оценка ходов, шах, мат и пат.</div>
       <button class="btn" id="enterSetupBtn">Открыть расстановку</button>
     </div>
   </div>
 
-  <!-- Main App -->
   <div class="app" id="app">
     <div class="board-col">
       <div class="topbar">
@@ -328,7 +375,9 @@
         </div>
       </div>
 
-      <div class="board-wrap">
+      <div class="mate-banner" id="mateBanner"></div>
+
+      <div class="board-wrap" id="boardWrap">
         <div class="board" id="board"></div>
         <svg class="arrow-layer" id="arrowLayer" viewBox="0 0 800 800"></svg>
         <div class="promo-overlay" id="promoOverlay">
@@ -343,6 +392,25 @@
     </div>
 
     <div class="panel">
+      <div class="theme-box">
+        <div class="theme-field">
+          <span class="theme-label">Фигуры</span>
+          <select class="theme-select" id="pieceThemeSelect"></select>
+        </div>
+        <div class="theme-field">
+          <span class="theme-label">Доска</span>
+          <select class="theme-select" id="boardThemeSelect"></select>
+        </div>
+      </div>
+
+      <div class="eval-card" id="evalCard">
+        <div class="eval-top">
+          <span id="evalTitle">Оценка позиции</span>
+          <span class="eval-tag" id="evalTag">0.0</span>
+        </div>
+        <div class="eval-sub" id="evalSub">Готово к игре</div>
+      </div>
+
       <div class="row-2">
         <button class="btn btn-hint" id="hintBtn">💡 Подсказка</button>
         <button class="btn" id="toggleSetupBtn">🧩 Расстановка</button>
@@ -354,7 +422,6 @@
         <button class="btn" id="flipBtn">Перевернуть</button>
       </div>
 
-      <!-- Chess.com-like Setup Editor -->
       <div class="setup-box" id="setupBox">
         <div style="font-size:12px;font-weight:700;color:var(--text-muted);">Выберите фигуру и кликайте по доске</div>
         <div class="palette" id="palette"></div>
@@ -375,21 +442,46 @@
   </div>
 
 <script>
-// Classic Chess.com / Staunton-style crisp SVG pieces (distinct from Lichess)
-const PIECE_SVG = {
-  wK: `<svg viewBox="0 0 45 45" class="piece-img"><g fill="none" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.6v-5M20 8.5h5"/><path d="M22.5 25s4-7 2.8-10c0 0-.9-2.2-2.8-2.2s-2.8 2.2-2.8 2.2c-1.2 3 2.8 10 2.8 10" fill="#fff"/><path d="M12 36.5c5.5 3 15.5 3 21 0v-6.5s8-4.2 5.4-9.8c-3.6-5.8-12.2-3.1-14.4 3.6V27v-3.2c-3.2-6.7-11.8-9.4-14.4-3.6-2.6 5.6 4.4 9.3 4.4 9.8v6.5z" fill="#fff"/><path d="M12 30.5c5.5-2.6 15.5-2.6 21 0M12 33.8c5.5-2.6 15.5-2.6 21 0"/></g></svg>`,
-  wQ: `<svg viewBox="0 0 45 45" class="piece-img"><g fill="#fff" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="12.5" r="2.1"/><circle cx="15.2" cy="9.5" r="2.1"/><circle cx="22.5" cy="8.2" r="2.1"/><circle cx="29.8" cy="9.5" r="2.1"/><circle cx="37.5" cy="12.5" r="2.1"/><path d="M9.5 26.5c8-1.4 18-1.4 26 0l2-11.5-6.6 10-.5-13.2-4.8 12.6-3-13.8-3 13.8-4.8-12.6-.5 13.2-6.6-10 2 11.5z"/><path d="M9.5 26.5c0 2 1.5 2 2.4 3.7.9 1.4.8 1.2.4 3.2-1.3 1-1.3 2.3-1.3 2.3 6.2 1.2 16.8 1.2 23 0 0 0 0-1.3-1.3-2.3-.4-2-.5-1.8.4-3.2.9-1.7 2.4-1.7 2.4-3.7-8-1.4-18-1.4-26 0z"/></g></svg>`,
-  wR: `<svg viewBox="0 0 45 45" class="piece-img"><g fill="#fff" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 38.5h26v-3h-26v3zm2.8-3v-3.5h20.4v3.5H12.3zm-.8-21v-4.5h3.5v2h4.5v-2h4.9v2h4.5v-2h3.5v4.5"/><path d="M33.2 14.5l-2.5 2.5H14.3l-2.5-2.5M30.7 17v12H14.3V17M30.7 29l1.3 2.5H13l1.3-2.5"/></g></svg>`,
-  wB: `<svg viewBox="0 0 45 45" class="piece-img"><g fill="#fff" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 36.5c3.5-.9 9.5.4 13-1.8 3.5 2.2 9.5.9 13 1.8 1.5.5 2.4 1.4 2.4 2H7.1c0-.6.9-1.5 2.4-2z"/><path d="M15 32.5c2.5 2.2 12.5 2.2 15 0 .5-1.4 0-1.9 0-1.9 0-2.2-2.2-3.6-2.2-3.6 5-1.4 5.5-10.5-5.3-14.3-10.8 3.8-10.3 12.9-5.3 14.3 0 0-2.2 1.4-2.2 3.6 0 0-.5.5 0 1.9z"/><circle cx="22.5" cy="8.5" r="2.3"/><path d="M17.5 25.5h10M15.5 29.5h14M22.5 16v5"/></g></svg>`,
-  wN: `<svg viewBox="0 0 45 45" class="piece-img"><g stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 10.5c9.8 1 15.2 7.5 14.8 27.5H15.5c0-8.2 9-6.2 7.2-19.5" fill="#fff"/><path d="M24 18c.4 2.6-5 6.8-7.4 8.2-2.7 1.8-2.6 4-4.6 3.7-1-.9 1.3-2.8 0-2.7-.9.1.2 1.1-.9 1.8-.9 0-3.7.9-3.7-3.7 0-1.8 5.5-11 5.5-11s1.7-1.7 1.8-3.2c-.7-.9-.5-1.8-.5-2.7.9-.9 2.7 2.3 2.7 2.3h1.8s.7-1.8 2.3-2.7c.9 0 .9 2.7.9 2.7" fill="#fff"/><circle cx="10.2" cy="24.5" r="0.9" fill="#1f1d1a"/><path d="M15.2 16.2l-1.3-1.8" fill="none"/></g></svg>`,
-  wP: `<svg viewBox="0 0 45 45" class="piece-img"><path d="M22.5 10a4.2 4.2 0 0 0-4.2 4.2c0 1.4.7 2.6 1.8 3.3-2.3 1.2-3.9 3.6-3.9 6.3 0 1.9.7 3.5 1.9 4.7-3.2 1.1-6.2 4.8-6.2 10.6h21.2c0-5.8-3-9.5-6.2-10.6 1.2-1.2 1.9-2.8 1.9-4.7 0-2.7-1.6-5.1-3.9-6.3 1.1-.7 1.8-1.9 1.8-3.3A4.2 4.2 0 0 0 22.5 10z" fill="#fff" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  bK: `<svg viewBox="0 0 45 45" class="piece-img"><g fill="none" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.6v-5M20 8.5h5"/><path d="M22.5 25s4-7 2.8-10c0 0-.9-2.2-2.8-2.2s-2.8 2.2-2.8 2.2c-1.2 3 2.8 10 2.8 10" fill="#23211e"/><path d="M12 36.5c5.5 3 15.5 3 21 0v-6.5s8-4.2 5.4-9.8c-3.6-5.8-12.2-3.1-14.4 3.6V27v-3.2c-3.2-6.7-11.8-9.4-14.4-3.6-2.6 5.6 4.4 9.3 4.4 9.8v6.5z" fill="#23211e"/><path d="M12 30.5c5.5-2.6 15.5-2.6 21 0M12 33.8c5.5-2.6 15.5-2.6 21 0" stroke="#eae9e6" stroke-width="1.1"/></g></svg>`,
-  bQ: `<svg viewBox="0 0 45 45" class="piece-img"><g fill="#23211e" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="12.5" r="2.1"/><circle cx="15.2" cy="9.5" r="2.1"/><circle cx="22.5" cy="8.2" r="2.1"/><circle cx="29.8" cy="9.5" r="2.1"/><circle cx="37.5" cy="12.5" r="2.1"/><path d="M9.5 26.5c8-1.4 18-1.4 26 0l2-11.5-6.6 10-.5-13.2-4.8 12.6-3-13.8-3 13.8-4.8-12.6-.5 13.2-6.6-10 2 11.5z"/><path d="M9.5 26.5c0 2 1.5 2 2.4 3.7.9 1.4.8 1.2.4 3.2-1.3 1-1.3 2.3-1.3 2.3 6.2 1.2 16.8 1.2 23 0 0 0 0-1.3-1.3-2.3-.4-2-.5-1.8.4-3.2.9-1.7 2.4-1.7 2.4-3.7-8-1.4-18-1.4-26 0z"/><path d="M12.5 29.5h20M13 33.2h19" stroke="#eae9e6" stroke-width="1.1"/></g></svg>`,
-  bR: `<svg viewBox="0 0 45 45" class="piece-img"><g fill="#23211e" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 38.5h26v-3h-26v3zm2.8-3v-3.5h20.4v3.5H12.3zm-.8-21v-4.5h3.5v2h4.5v-2h4.9v2h4.5v-2h3.5v4.5"/><path d="M33.2 14.5l-2.5 2.5H14.3l-2.5-2.5M30.7 17v12H14.3V17M30.7 29l1.3 2.5H13l1.3-2.5"/><path d="M15 20.5h15M15 25.5h15" stroke="#eae9e6" stroke-width="1.1"/></g></svg>`,
-  bB: `<svg viewBox="0 0 45 45" class="piece-img"><g fill="#23211e" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 36.5c3.5-.9 9.5.4 13-1.8 3.5 2.2 9.5.9 13 1.8 1.5.5 2.4 1.4 2.4 2H7.1c0-.6.9-1.5 2.4-2z"/><path d="M15 32.5c2.5 2.2 12.5 2.2 15 0 .5-1.4 0-1.9 0-1.9 0-2.2-2.2-3.6-2.2-3.6 5-1.4 5.5-10.5-5.3-14.3-10.8 3.8-10.3 12.9-5.3 14.3 0 0-2.2 1.4-2.2 3.6 0 0-.5.5 0 1.9z"/><circle cx="22.5" cy="8.5" r="2.3"/><path d="M17.5 25.5h10M15.5 29.5h14M22.5 16v5" stroke="#eae9e6" stroke-width="1.1"/></g></svg>`,
-  bN: `<svg viewBox="0 0 45 45" class="piece-img"><g stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 10.5c9.8 1 15.2 7.5 14.8 27.5H15.5c0-8.2 9-6.2 7.2-19.5" fill="#23211e"/><path d="M24 18c.4 2.6-5 6.8-7.4 8.2-2.7 1.8-2.6 4-4.6 3.7-1-.9 1.3-2.8 0-2.7-.9.1.2 1.1-.9 1.8-.9 0-3.7.9-3.7-3.7 0-1.8 5.5-11 5.5-11s1.7-1.7 1.8-3.2c-.7-.9-.5-1.8-.5-2.7.9-.9 2.7 2.3 2.7 2.3h1.8s.7-1.8 2.3-2.7c.9 0 .9 2.7.9 2.7" fill="#23211e"/><circle cx="10.2" cy="24.5" r="0.9" fill="#eae9e6"/><path d="M25.5 15.5c2.2 3.2 3.2 8.2 3.2 16" fill="none" stroke="#eae9e6" stroke-width="1.1"/></g></svg>`,
-  bP: `<svg viewBox="0 0 45 45" class="piece-img"><path d="M22.5 10a4.2 4.2 0 0 0-4.2 4.2c0 1.4.7 2.6 1.8 3.3-2.3 1.2-3.9 3.6-3.9 6.3 0 1.9.7 3.5 1.9 4.7-3.2 1.1-6.2 4.8-6.2 10.6h21.2c0-5.8-3-9.5-6.2-10.6 1.2-1.2 1.9-2.8 1.9-4.7 0-2.7-1.6-5.1-3.9-6.3 1.1-.7 1.8-1.9 1.8-3.3A4.2 4.2 0 0 0 22.5 10z" fill="#23211e" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+const THEME_MANIFEST = {
+  boards: {
+    solid_green: { name: "Green (Solid)", url: null },
+    "9rdwe": { name: "Green", url: "https://assets-themes.chess.com/image/9rdwe/200.png" },
+    dark_wood: { name: "Wood", url: "https://images.chesscomfiles.com/chess-themes/boards/dark_wood/200.png" },
+    brown: { name: "Brown", url: "https://images.chesscomfiles.com/chess-themes/boards/brown/200.png" },
+    glass: { name: "Glass", url: "https://images.chesscomfiles.com/chess-themes/boards/glass/200.png" },
+    icy_sea: { name: "Icy Sea", url: "https://images.chesscomfiles.com/chess-themes/boards/icy_sea/200.png" },
+    marble: { name: "Marble", url: "https://images.chesscomfiles.com/chess-themes/boards/marble/200.png" },
+    purple: { name: "Purple", url: "https://images.chesscomfiles.com/chess-themes/boards/purple/200.png" },
+    blue: { name: "Dark Blue", url: "https://images.chesscomfiles.com/chess-themes/boards/blue/200.png" },
+    tournament: { name: "Tournament", url: "https://images.chesscomfiles.com/chess-themes/boards/tournament/200.png" }
+  },
+  pieces: {
+    classic: { name: "Classic", tpl: "https://images.chesscomfiles.com/chess-themes/pieces/classic/150/{name}.png" },
+    ejgfv: { name: "Neo", tpl: "https://assets-themes.chess.com/image/ejgfv/150/{name}.png" },
+    neo_wood: { name: "Neo-Wood", tpl: "https://images.chesscomfiles.com/chess-themes/pieces/neo_wood/150/{name}.png" },
+    club: { name: "Club", tpl: "https://images.chesscomfiles.com/chess-themes/pieces/club/150/{name}.png" },
+    modern: { name: "Modern", tpl: "https://images.chesscomfiles.com/chess-themes/pieces/modern/150/{name}.png" },
+    alpha: { name: "Alpha", tpl: "https://images.chesscomfiles.com/chess-themes/pieces/alpha/150/{name}.png" },
+    gothic: { name: "Gothic", tpl: "https://images.chesscomfiles.com/chess-themes/pieces/gothic/150/{name}.png" },
+    tournament: { name: "Tournament", tpl: "https://images.chesscomfiles.com/chess-themes/pieces/tournament/150/{name}.png" },
+    vintage: { name: "Vintage", tpl: "https://images.chesscomfiles.com/chess-themes/pieces/vintage/150/{name}.png" },
+    "3d_staunton": { name: "3D - Staunton", tpl: "https://images.chesscomfiles.com/chess-themes/pieces/3d_staunton/150/{name}.png" }
+  }
 };
+
+let currentBoardTheme = "solid_green";
+let currentPieceTheme = "classic";
+
+function pieceUrl(color, type) {
+  const code = color + type; // wk, bq, etc.
+  const tpl = (THEME_MANIFEST.pieces[currentPieceTheme] || THEME_MANIFEST.pieces.classic).tpl;
+  return tpl.replace("{name}", code);
+}
+
+function pieceImgHtml(color, type) {
+  const src = pieceUrl(color, type);
+  return `<img src="${src}" alt="${color}${type}" class="piece-img" loading="eager" referrerpolicy="no-referrer" />`;
+}
 
 const FILES = 'abcdefgh';
 const PIECE_VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
@@ -487,19 +579,105 @@ function applyMove(s,m){
 
 function legalMoves(s){ return pseudoMoves(s,s.turn).filter(m=>!isInCheck(applyMove(s,m),s.turn)); }
 
+function materialScore(s){
+  let v=0;
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){ const p=s.board[r][c]; if(p) v+=(p.color==='w'?1:-1)*PIECE_VAL[p.type]; }
+  return v;
+}
+
 function quickHint(s){
   const ms=legalMoves(s); if(!ms.length) return null;
   const maxW=s.turn==='w'; let best=ms[0], bestV=maxW?-1e9:1e9;
   for(const m of ms){
-    const ns=applyMove(s,m); let v=0;
-    for(let r=0;r<8;r++) for(let c=0;c<8;c++){ const p=ns.board[r][c]; if(p) v+=(p.color==='w'?1:-1)*PIECE_VAL[p.type]; }
+    const ns=applyMove(s,m);
+    let v=materialScore(ns);
+    if(isInCheck(ns,ns.turn)&&legalMoves(ns).length===0) return uciOf(m);
     if(m.cap) v+=(maxW?1:-1)*PIECE_VAL[m.cap.type]*0.2;
     if(maxW?v>bestV:v<bestV){ bestV=v; best=m; }
   }
   return uciOf(best);
 }
 
-// Stockfish 19 worker (non-blocking)
+function findMateInMoves(s, maxMoves = 3){
+  const side = s.turn;
+  function canMate(node, depthLeft, isSideTurn){
+    const ms = legalMoves(node);
+    const inChk = isInCheck(node, node.turn);
+    if(!ms.length){
+      if(inChk && node.turn !== side) return 0;
+      return null;
+    }
+    if(depthLeft <= 0) return null;
+
+    if(isSideTurn){
+      ms.sort((a,b)=>(b.cap?1:0)-(a.cap?1:0));
+      let bestPly = null;
+      for(const m of ms){
+        const ns = applyMove(node, m);
+        const sub = canMate(ns, depthLeft - 1, false);
+        if(sub !== null){
+          const ply = sub + 1;
+          if(bestPly === null || ply < bestPly) bestPly = ply;
+        }
+      }
+      return bestPly;
+    } else {
+      let worstPly = 0;
+      for(const m of ms){
+        const ns = applyMove(node, m);
+        const sub = canMate(ns, depthLeft - 1, true);
+        if(sub === null) return null;
+        if(sub + 1 > worstPly) worstPly = sub + 1;
+      }
+      return worstPly;
+    }
+  }
+
+  const ms = legalMoves(s);
+  if(!ms.length) return null;
+  let best = null;
+  for(const m of ms){
+    const ns = applyMove(s, m);
+    if(isInCheck(ns, ns.turn) && legalMoves(ns).length === 0){
+      return { moves: 1, uci: uciOf(m), side };
+    }
+    const sub = canMate(ns, maxMoves * 2 - 1, false);
+    if(sub !== null){
+      const movesCount = Math.ceil((sub + 1) / 2);
+      if(movesCount <= maxMoves && (!best || movesCount < best.moves)){
+        best = { moves: movesCount, uci: uciOf(m), side };
+      }
+    }
+  }
+  return best;
+}
+
+function positionStatus(s){
+  const ms = legalMoves(s);
+  const inChk = isInCheck(s, s.turn);
+  if(!ms.length){
+    if(inChk) return { type:'checkmate', text:`Мат! Победили ${s.turn==='w'?'чёрные':'белые'}` };
+    return { type:'stalemate', text:'Пат (ничья)' };
+  }
+  if(inChk) return { type:'check', text:`Шах ${s.turn==='w'?'белым':'чёрным'}` };
+  return { type:'normal', text:s.turn==='w'?'Ход белых':'Ход чёрных' };
+}
+
+function classifyMoveText(before, after){
+  const st = positionStatus(after);
+  if(st.type==='checkmate') return { label:'Мат', tag:'#' };
+  if(st.type==='stalemate') return { label:'Пат', tag:'½' };
+  const diff = (materialScore(after) - materialScore(before)) * (before.turn==='w'?1:-1);
+  let base = 'Хороший ход';
+  if(diff >= 250) base = 'Отличный ход (выигрыш материала)';
+  else if(diff >= 60) base = 'Хороший ход (+материал)';
+  else if(diff <= -350) base = 'Зевок';
+  else if(diff <= -120) base = 'Ошибка';
+  else if(diff <= -45) base = 'Неточность';
+  if(st.type==='check') return { label:`Шах · ${base}`, tag:'+' };
+  return { label:base, tag:(diff>=0?'+':'')+(diff/100).toFixed(1) };
+}
+
 let sf=null, sfReady=false, sfCb=null, sfBest=null;
 function initSF(){
   try{
@@ -520,7 +698,6 @@ function fenOf(s){
   return `${f} ${s.turn} - - 0 1`;
 }
 
-// State
 let state = startBoard();
 let history = [];
 let selected = null, targets = [];
@@ -528,6 +705,17 @@ let flipped = false;
 let hintUci = null;
 let setupMode = false;
 let setupTool = { color:'w', type:'p', erase:false };
+let lastEval = { label:'Оценка позиции', tag:'0.0', sub:'Готово к игре' };
+
+function applyBoardTheme(){
+  const wrap = document.getElementById('boardWrap');
+  const bTheme = THEME_MANIFEST.boards[currentBoardTheme] || THEME_MANIFEST.boards.solid_green;
+  if(bTheme.url){
+    wrap.style.backgroundImage = `url("${bTheme.url}")`;
+  } else {
+    wrap.style.backgroundImage = 'none';
+  }
+}
 
 function drawHintArrow(uci){
   const svg = document.getElementById('arrowLayer');
@@ -542,23 +730,26 @@ function drawHintArrow(uci){
 }
 
 function render(){
+  applyBoardTheme();
+  const hasBoardImg = Boolean((THEME_MANIFEST.boards[currentBoardTheme]||{}).url);
   const boardEl=document.getElementById('board');
   boardEl.innerHTML='';
   const last=history.length?history[history.length-1].move:null;
-  const chk=isInCheck(state,state.turn)?findKing(state,state.turn):null;
+  const st=positionStatus(state);
+  const chk=(st.type==='check'||st.type==='checkmate')?findKing(state,state.turn):null;
 
   for(let dr=0;dr<8;dr++) for(let dc=0;dc<8;dc++){
     const r=flipped?7-dr:dr, c=flipped?7-dc:dc;
     const isLight=(r+c)%2===0;
     const sq=document.createElement('div');
-    sq.className='sq '+(isLight?'light':'dark');
+    sq.className='sq '+(isLight?'light':'dark')+(hasBoardImg?'':' solid');
     if(!setupMode&&last&&((last.fr===r&&last.fc===c)||(last.tr===r&&last.tc===c))) sq.classList.add('last');
     if(selected&&selected.r===r&&selected.c===c) sq.classList.add('sel');
     if(chk&&chk.r===r&&chk.c===c) sq.classList.add('check');
     if(dc===0){ const cr=document.createElement('span'); cr.className='coord r'; cr.textContent=8-r; sq.appendChild(cr); }
     if(dr===7){ const cf=document.createElement('span'); cf.className='coord f'; cf.textContent=FILES[c]; sq.appendChild(cf); }
     const p=state.board[r][c];
-    if(p) sq.innerHTML+=PIECE_SVG[p.color+p.type.toUpperCase()];
+    if(p) sq.innerHTML+=pieceImgHtml(p.color,p.type);
     if(!setupMode&&targets.some(m=>m.tr===r&&m.tc===c)){
       const mk=document.createElement('div'); mk.className=p?'ring-move':'dot-move'; sq.appendChild(mk);
     }
@@ -566,13 +757,63 @@ function render(){
     boardEl.appendChild(sq);
   }
 
-  document.getElementById('turnLabel').textContent = state.turn==='w'?'Ход белых':'Ход чёрных';
+  document.getElementById('turnLabel').textContent = st.text;
   document.getElementById('hintLabel').textContent = hintUci ? `Подсказка: ${hintUci}` : '';
   drawHintArrow(hintUci);
 
+  const banner = document.getElementById('mateBanner');
+  if(!setupMode && st.type==='normal'){
+    const mate = findMateInMoves(state, 3);
+    if(mate){
+      const who = mate.side==='w'?'Белые':'Чёрные';
+      banner.textContent = `⚡ ${who}: мат в ${mate.moves} ${mate.moves===1?'ход':mate.moves<5?'хода':'ходов'} (ход ${mate.uci})`;
+      banner.classList.add('show');
+    } else {
+      banner.classList.remove('show');
+    }
+  } else {
+    banner.classList.remove('show');
+  }
+
+  document.getElementById('evalTitle').textContent = lastEval.label;
+  document.getElementById('evalTag').textContent = lastEval.tag;
+  document.getElementById('evalSub').textContent = st.type==='checkmate' || st.type==='stalemate' ? st.text : lastEval.sub;
+
   const mb=document.getElementById('movesBox');
   if(!history.length) mb.textContent='Ходов пока нет';
-  else mb.innerHTML=history.map((h,i)=>(i%2===0?`<b>${i/2+1}.</b> `:'')+h.uci+' ').join('');
+  else mb.innerHTML=history.map((h,i)=>(i%2===0?`<b>${i/2+1}.</b> `:'')+`${h.uci} <i>(${h.tag})</i> `).join('');
+}
+
+function buildPalette(){
+  const pal=document.getElementById('palette');
+  pal.innerHTML='';
+  const palItems=[];
+  for(const col of ['w','b']) for(const tp of ['k','q','r','b','n','p']){
+    const btn=document.createElement('button');
+    btn.className='pal-btn'+(col==='b'?' dark-bg':'');
+    btn.innerHTML=pieceImgHtml(col,tp);
+    btn.onclick=()=>{
+      setupTool={color:col,type:tp,erase:false};
+      palItems.forEach(x=>x.classList.remove('active'));
+      btn.classList.add('active');
+    };
+    pal.appendChild(btn); palItems.push(btn);
+  }
+  if(palItems[5]) palItems[5].classList.add('active');
+  window._palItems = palItems;
+}
+
+function initThemeSelectors(){
+  const pSel = document.getElementById('pieceThemeSelect');
+  const bSel = document.getElementById('boardThemeSelect');
+  Object.entries(THEME_MANIFEST.pieces).forEach(([k,v])=>{
+    const o=document.createElement('option'); o.value=k; o.textContent=v.name; if(k===currentPieceTheme) o.selected=true; pSel.appendChild(o);
+  });
+  Object.entries(THEME_MANIFEST.boards).forEach(([k,v])=>{
+    const o=document.createElement('option'); o.value=k; o.textContent=v.name; if(k===currentBoardTheme) o.selected=true; bSel.appendChild(o);
+  });
+  pSel.onchange=()=>{ currentPieceTheme=pSel.value; buildPalette(); render(); };
+  bSel.onchange=()=>{ currentBoardTheme=bSel.value; render(); };
 }
 
 function onSqClick(r,c){
@@ -580,6 +821,8 @@ function onSqClick(r,c){
     if(setupTool.erase) state.board[r][c]=null;
     else state.board[r][c]={color:setupTool.color,type:setupTool.type};
     hintUci=null;
+    const st=positionStatus(state);
+    lastEval={ label:st.type==='checkmate'?'Мат':st.type==='stalemate'?'Пат':st.type==='check'?'Шах':'Расстановка', tag:st.type==='checkmate'?'#':st.type==='stalemate'?'½':st.type==='check'?'+':'✎', sub:'Отредактируйте позицию и нажмите «Играть с этой позиции»' };
     render();
     return;
   }
@@ -596,9 +839,12 @@ function onSqClick(r,c){
 }
 
 function doMove(m){
+  const before=cloneState(state);
   const uci=uciOf(m);
   state=applyMove(state,m);
-  history.push({move:m,uci});
+  const info=classifyMoveText(before,state);
+  history.push({move:m,uci,tag:info.tag});
+  lastEval={ label:`${uci} — ${info.label}`, tag:info.tag, sub:positionStatus(state).text };
   selected=null; targets=[]; hintUci=null;
   render();
 }
@@ -608,28 +854,12 @@ function openPromo(moves){
   box.innerHTML='';
   ['q','r','b','n'].forEach(pr=>{
     const b=document.createElement('button'); b.className='promo-btn';
-    b.innerHTML=PIECE_SVG[state.turn+pr.toUpperCase()];
+    b.innerHTML=pieceImgHtml(state.turn,pr);
     b.onclick=()=>{ ov.classList.remove('open'); const mv=moves.find(x=>x.promo===pr); if(mv) doMove(mv); };
     box.appendChild(b);
   });
   ov.classList.add('open');
 }
-
-// Build Chess.com-like palette
-const pal=document.getElementById('palette');
-const palItems=[];
-for(const col of ['w','b']) for(const tp of ['k','q','r','b','n','p']){
-  const btn=document.createElement('button');
-  btn.className='pal-btn'+(col==='b'?' dark-bg':'');
-  btn.innerHTML=PIECE_SVG[col+tp.toUpperCase()];
-  btn.onclick=()=>{
-    setupTool={color:col,type:tp,erase:false};
-    palItems.forEach(x=>x.classList.remove('active'));
-    btn.classList.add('active');
-  };
-  pal.appendChild(btn); palItems.push(btn);
-}
-palItems[5].classList.add('active');
 
 function openApp(openSetup){
   document.getElementById('hub').style.display='none';
@@ -644,14 +874,14 @@ document.getElementById('enterSelfPlayBtn').onclick=()=>openApp(false);
 document.getElementById('enterSetupBtn').onclick=()=>openApp(true);
 document.getElementById('backHubBtn').onclick=()=>{ document.getElementById('app').classList.remove('active'); document.getElementById('hub').style.display='flex'; };
 document.getElementById('toggleSetupBtn').onclick=()=>{ setupMode=!setupMode; selected=null; targets=[]; document.getElementById('setupBox').classList.toggle('open',setupMode); document.getElementById('modeTitle').textContent=setupMode?'Свободная расстановка':'Игра с самим собой'; render(); };
-document.getElementById('toolErase').onclick=()=>{ setupTool.erase=true; palItems.forEach(x=>x.classList.remove('active')); };
-document.getElementById('toolStart').onclick=()=>{ state=startBoard(); history=[]; selected=null; targets=[]; render(); };
-document.getElementById('toolClear').onclick=()=>{ state.board=Array(8).fill(null).map(()=>Array(8).fill(null)); history=[]; selected=null; targets=[]; render(); };
+document.getElementById('toolErase').onclick=()=>{ setupTool.erase=true; (window._palItems||[]).forEach(x=>x.classList.remove('active')); };
+document.getElementById('toolStart').onclick=()=>{ state=startBoard(); history=[]; selected=null; targets=[]; lastEval={label:'Оценка позиции',tag:'0.0',sub:'Стартовая позиция'}; render(); };
+document.getElementById('toolClear').onclick=()=>{ state.board=Array(8).fill(null).map(()=>Array(8).fill(null)); history=[]; selected=null; targets=[]; lastEval={label:'Пустая доска',tag:'0.0',sub:'Расставьте фигуры'}; render(); };
 document.getElementById('turnWBtn').onclick=()=>{ state.turn='w'; render(); };
 document.getElementById('turnBBtn').onclick=()=>{ state.turn='b'; render(); };
-document.getElementById('applySetupBtn').onclick=()=>{ setupMode=false; history=[]; selected=null; targets=[]; document.getElementById('setupBox').classList.remove('open'); document.getElementById('modeTitle').textContent='Игра с самим собой'; render(); };
+document.getElementById('applySetupBtn').onclick=()=>{ setupMode=false; history=[]; selected=null; targets=[]; document.getElementById('setupBox').classList.remove('open'); document.getElementById('modeTitle').textContent='Игра с самим собой'; lastEval={label:'Позиция готова',tag:'=',sub:'Делайте ходы'}; render(); };
 
-document.getElementById('resetBtn').onclick=()=>{ state=startBoard(); history=[]; selected=null; targets=[]; hintUci=null; render(); };
+document.getElementById('resetBtn').onclick=()=>{ state=startBoard(); history=[]; selected=null; targets=[]; hintUci=null; lastEval={label:'Оценка позиции',tag:'0.0',sub:'Готово к игре'}; render(); };
 document.getElementById('undoBtn').onclick=()=>{ if(!history.length) return; history.pop(); state=startBoard(); for(const h of history) state=applyMove(state,h.move); selected=null; targets=[]; hintUci=null; render(); };
 document.getElementById('flipBtn').onclick=()=>{ flipped=!flipped; render(); };
 
@@ -666,6 +896,8 @@ document.getElementById('hintBtn').onclick=()=>{
   }
 };
 
+initThemeSelectors();
+buildPalette();
 initSF();
 render();
 </script>
