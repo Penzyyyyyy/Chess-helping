@@ -55,7 +55,6 @@
       .app { grid-template-columns: 1fr; max-width: 560px; }
     }
 
-    /* Left: Board column */
     .board-col {
       display: flex;
       flex-direction: column;
@@ -122,10 +121,7 @@
       font-size: 13px;
     }
 
-    .opening-name {
-      font-weight: 600;
-      color: #f0f0f0;
-    }
+    .opening-name { font-weight: 600; color: #f0f0f0; }
     .opening-eco {
       font-size: 11px;
       font-weight: 700;
@@ -236,7 +232,6 @@
       z-index: 4;
     }
 
-    /* Right panel */
     .side-panel {
       background: var(--bg-panel);
       border-radius: 8px;
@@ -269,7 +264,7 @@
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .control-label {
@@ -295,7 +290,7 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
+      transition: background 0.12s, border-color 0.12s;
     }
     .btn:hover { background: #4a4742; }
     .btn.active {
@@ -309,6 +304,12 @@
       color: #fff;
     }
     .btn-primary:hover { background: var(--accent-hover); }
+    .btn-hint {
+      background: #2f4f4f;
+      border-color: #467878;
+      color: #e6ffff;
+    }
+    .btn-hint:hover { background: #3b6363; }
 
     .action-row {
       display: grid;
@@ -316,7 +317,6 @@
       gap: 6px;
     }
 
-    /* Review Card */
     .review-card {
       padding: 12px 16px;
       border-bottom: 1px solid var(--border);
@@ -326,11 +326,7 @@
       flex-direction: column;
       gap: 6px;
     }
-    .review-top {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .review-top { display: flex; align-items: center; gap: 10px; }
     .review-icon {
       width: 28px;
       height: 28px;
@@ -343,22 +339,10 @@
       color: #fff;
       flex-shrink: 0;
     }
-    .review-move-title {
-      font-size: 15px;
-      font-weight: 700;
-    }
-    .review-explain {
-      font-size: 13px;
-      color: #d6d5d2;
-      line-height: 1.4;
-    }
-    .review-best {
-      font-size: 12px;
-      color: var(--c-best);
-      font-weight: 600;
-    }
+    .review-move-title { font-size: 15px; font-weight: 700; }
+    .review-explain { font-size: 13px; color: #d6d5d2; line-height: 1.4; }
+    .review-best { font-size: 12px; color: var(--c-best); font-weight: 600; }
 
-    /* Move list */
     .moves-wrap {
       flex: 1;
       overflow-y: auto;
@@ -398,7 +382,6 @@
       flex-shrink: 0;
     }
 
-    /* Stats */
     .stats-grid {
       padding: 10px 14px;
       background: var(--bg-card);
@@ -419,7 +402,6 @@
     .stat-label { display: flex; align-items: center; gap: 4px; color: #cfceca; }
     .stat-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 
-    /* Promotion modal */
     .promo-overlay {
       position: absolute;
       inset: 0;
@@ -467,9 +449,7 @@
       </div>
 
       <div class="opening-banner">
-        <div>
-          <div class="opening-name" id="openingName">Начальная позиция</div>
-        </div>
+        <div><div class="opening-name" id="openingName">Начальная позиция</div></div>
         <span class="opening-eco" id="openingEco">ECO</span>
       </div>
 
@@ -497,7 +477,7 @@
       </div>
 
       <div class="controls-block">
-        <div class="control-label">Играть за</div>
+        <div class="control-label">Ориентация / Режим (бот не ходит сам)</div>
         <div class="side-selector">
           <button class="btn" id="sideW" data-side="w">♙ Белые</button>
           <button class="btn" id="sideB" data-side="b">♟ Чёрные</button>
@@ -508,26 +488,26 @@
           <button class="btn" id="undoBtn">Назад</button>
           <button class="btn" id="flipBtn">Перевернуть</button>
         </div>
+        <button class="btn btn-hint" id="hintBtn">💡 Подсказка лучшего хода</button>
       </div>
 
       <div class="review-card" id="reviewCard">
         <div class="review-top">
           <div class="review-icon" style="background: var(--c-book);">📖</div>
-          <div class="review-move-title">Сделайте первый ход</div>
+          <div class="review-move-title">Игра с самим собой</div>
         </div>
         <div class="review-explain">
-          Выберите сторону (Белые, Чёрные или Оба для игры с самим собой). Каждый ход оценивается движком в стиле Chess.com без полоски оценки.
+          Бот не делает ходы автоматически. Ходите за обе стороны мгновенно, а при нажатии «Подсказка» появится аккуратная стрелка лучшего хода.
         </div>
       </div>
 
       <div class="moves-wrap" id="movesList"></div>
-
       <div class="stats-grid" id="statsGrid"></div>
     </div>
   </div>
 
 <script>
-// ================= SVG PIECES (Neo-like clean style) =================
+// ================= SVG PIECES =================
 const PIECE_SVG = {
   wK: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#fff" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#fff"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0"/></g></svg>`,
   wQ: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="#fff" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zm16.5-4.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM41 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM16 8.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM33 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0z"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z" stroke-linecap="butt"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-linecap="butt"/><path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0" fill="none"/></g></svg>`,
@@ -543,7 +523,7 @@ const PIECE_SVG = {
   bP: `<svg viewBox="0 0 45 45" class="piece-svg"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#1b1a18" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg>`
 };
 
-// ================= CLASSIFICATIONS (Exact Chess.com palette) =================
+// ================= CLASSIFICATIONS =================
 const CLASSIFICATIONS = {
   brilliant:  { key: 'brilliant',  label: 'Блестящий ход',   sym: '!!', color: '#1baca6' },
   great:      { key: 'great',      label: 'Замечательный',   sym: '!',  color: '#5c8bb0' },
@@ -556,7 +536,7 @@ const CLASSIFICATIONS = {
   blunder:    { key: 'blunder',    label: 'Зевок',           sym: '??', color: '#ca3431' }
 };
 
-// ================= OPENING BOOK (UCI sequences) =================
+// ================= OPENING BOOK =================
 const OPENINGS = [
   ['e2e4', 'B00', 'Дебют королевской пешки'],
   ['e2e4 e7e5', 'C20', 'Открытая игра'],
@@ -564,66 +544,47 @@ const OPENINGS = [
   ['e2e4 e7e5 g1f3 b8c6', 'C44', 'Дебют королевского коня'],
   ['e2e4 e7e5 g1f3 b8c6 f1b5', 'C60', 'Испанская партия (Руй Лопес)'],
   ['e2e4 e7e5 g1f3 b8c6 f1b5 a7a6', 'C68', 'Испанская партия: вариант Морфи'],
-  ['e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 00', 'C80', 'Испанская партия: закрытая система'],
   ['e2e4 e7e5 g1f3 b8c6 f1b5 g8f6', 'C65', 'Испанская партия: Берлинская защита'],
   ['e2e4 e7e5 g1f3 b8c6 f1c4', 'C50', 'Итальянская партия'],
   ['e2e4 e7e5 g1f3 b8c6 f1c4 f8c5', 'C53', 'Итальянская партия: Тишайшая итальянка'],
   ['e2e4 e7e5 g1f3 b8c6 f1c4 g8f6', 'C55', 'Защита двух коней'],
   ['e2e4 e7e5 g1f3 b8c6 d2d4', 'C45', 'Шотландская партия'],
-  ['e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4', 'C45', 'Шотландская партия: основной вариант'],
   ['e2e4 e7e5 g1f3 g8f6', 'C42', 'Русская партия (защита Петрова)'],
   ['e2e4 e7e5 g1f3 d7d6', 'C41', 'Защита Филидора'],
   ['e2e4 e7e5 f2f4', 'C30', 'Королевский гамбит'],
-  ['e2e4 e7e5 f2f4 e5f4', 'C33', 'Принятый королевский гамбит'],
   ['e2e4 e7e5 b1c3', 'C25', 'Венская партия'],
-  ['e2e4 e7e5 f1c4', 'C23', 'Дебют слона'],
   ['e2e4 c7c5', 'B20', 'Сицилианская защита'],
   ['e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6', 'B90', 'Сицилианская защита: вариант Найдорфа'],
   ['e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 g7g6', 'B70', 'Сицилианская защита: вариант Дракона'],
-  ['e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 g8f6 b1c3 e7e5', 'B33', 'Сицилианская защита: вариант Свешникова'],
-  ['e2e4 c7c5 g1f3 e7e6 d2d4 c5d4 f3d4 a7a6', 'B42', 'Сицилианская защита: вариант Кана'],
   ['e2e4 c7c5 c2c3', 'B22', 'Сицилианская защита: вариант Алапина'],
-  ['e2e4 c7c5 b1c3', 'B23', 'Закрытая сицилианская'],
   ['e2e4 e7e6', 'C00', 'Французская защита'],
   ['e2e4 e7e6 d2d4 d7d5', 'C01', 'Французская защита'],
-  ['e2e4 e7e6 d2d4 d7d5 e4e5', 'C02', 'Французская защита: закрытый вариант'],
-  ['e2e4 e7e6 d2d4 d7d5 b1c3', 'C10', 'Французская защита: вариант Паульсена / Винавера'],
   ['e2e4 c7c6', 'B10', 'Защита Каро-Канн'],
   ['e2e4 c7c6 d2d4 d7d5', 'B12', 'Защита Каро-Канн'],
-  ['e2e4 c7c6 d2d4 d7d5 e4e5', 'B12', 'Защита Каро-Канн: закрытый вариант'],
-  ['e2e4 c7c6 d2d4 d7d5 e4d5 c6d5', 'B13', 'Защита Каро-Канн: разменный вариант'],
   ['e2e4 d7d5', 'B01', 'Скандинавская защита'],
-  ['e2e4 d7d5 e4d5 d8d5', 'B01', 'Скандинавская защита: главный вариант'],
   ['e2e4 g8f6', 'B02', 'Защита Алехина'],
   ['e2e4 d7d6', 'B07', 'Защита Пирца-Уфимцева'],
-  ['e2e4 g7g6', 'B06', 'Современная защита'],
   ['d2d4', 'A40', 'Дебют ферзевой пешки'],
   ['d2d4 d7d5', 'D00', 'Дебют ферзевых пешек'],
   ['d2d4 d7d5 c2c4', 'D06', 'Ферзевый гамбит'],
   ['d2d4 d7d5 c2c4 e7e6', 'D30', 'Отказанный ферзевый гамбит'],
   ['d2d4 d7d5 c2c4 c7c6', 'D10', 'Славянская защита'],
-  ['d2d4 d7d5 c2c4 d5c4', 'D20', 'Принятый ферзевый гамбит'],
   ['d2d4 d7d5 g1f3 g8f6 c1f4', 'D02', 'Лондонская система'],
   ['d2d4 g8f6', 'A45', 'Индийская защита'],
   ['d2d4 g8f6 c2c4 e7e6 b1c3 f8b4', 'E20', 'Защита Нимцовича'],
   ['d2d4 g8f6 c2c4 g7g6 b1c3 f8g7', 'E60', 'Староиндийская защита'],
   ['d2d4 g8f6 c2c4 g7g6 b1c3 d7d5', 'D80', 'Защита Грюнфельда'],
-  ['d2d4 g8f6 c2c4 e7e6 g1f3 b7b6', 'E12', 'Новоиндийская защита'],
   ['c2c4', 'A10', 'Английское начало'],
-  ['g1f3', 'A04', 'Дебют Рети'],
-  ['f2f4', 'A02', 'Дебют Берда'],
-  ['b2b3', 'A01', 'Дебют Ларсена']
+  ['g1f3', 'A04', 'Дебют Рети']
 ];
 
 const BOOK_SET = new Set();
 OPENINGS.forEach(([line]) => {
   const parts = line.split(' ');
-  for (let i = 1; i <= parts.length; i++) {
-    BOOK_SET.add(parts.slice(0, i).join(' '));
-  }
+  for (let i = 1; i <= parts.length; i++) BOOK_SET.add(parts.slice(0, i).join(' '));
 });
 
-// ================= SOUND (Web Audio API) =================
+// ================= SOUND =================
 let audioCtx = null;
 function playSound(type) {
   try {
@@ -636,28 +597,28 @@ function playSound(type) {
     if (type === 'capture') {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(190, now);
-      osc.frequency.exponentialRampToValueAtTime(75, now + 0.08);
-      gain.gain.setValueAtTime(0.25, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.frequency.exponentialRampToValueAtTime(75, now + 0.07);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
     } else if (type === 'check') {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(520, now);
-      osc.frequency.exponentialRampToValueAtTime(280, now + 0.14);
-      gain.gain.setValueAtTime(0.22, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.frequency.exponentialRampToValueAtTime(280, now + 0.12);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
     } else {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(300, now);
-      osc.frequency.exponentialRampToValueAtTime(120, now + 0.05);
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      osc.frequency.exponentialRampToValueAtTime(120, now + 0.045);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
     }
     osc.start(now);
-    osc.stop(now + 0.16);
+    osc.stop(now + 0.14);
   } catch {}
 }
 
-// ================= CHESS ENGINE (Rules & State) =================
+// ================= CHESS ENGINE =================
 const FILES = 'abcdefgh';
 const PIECE_VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
 
@@ -670,14 +631,7 @@ function createInitialState() {
     board[6][c] = { color: 'w', type: 'p' };
     board[7][c] = { color: 'w', type: back[c] };
   }
-  return {
-    board,
-    turn: 'w',
-    castling: { wK: true, wQ: true, bK: true, bQ: true },
-    ep: null,
-    halfmove: 0,
-    fullmove: 1
-  };
+  return { board, turn: 'w', castling: { wK: true, wQ: true, bK: true, bQ: true }, ep: null, halfmove: 0, fullmove: 1 };
 }
 
 function cloneState(s) {
@@ -695,13 +649,7 @@ function sqName(r, c) { return FILES[c] + (8 - r); }
 function uciOf(m) { return sqName(m.fr, m.fc) + sqName(m.tr, m.tc) + (m.promo || ''); }
 function parseUci(uci) {
   if (!uci || uci.length < 4) return null;
-  return {
-    fr: 8 - parseInt(uci[1], 10),
-    fc: FILES.indexOf(uci[0]),
-    tr: 8 - parseInt(uci[3], 10),
-    tc: FILES.indexOf(uci[2]),
-    promo: uci[4] || null
-  };
+  return { fr: 8 - parseInt(uci[1], 10), fc: FILES.indexOf(uci[0]), tr: 8 - parseInt(uci[3], 10), tc: FILES.indexOf(uci[2]), promo: uci[4] || null };
 }
 
 function stateToFen(s) {
@@ -732,27 +680,22 @@ function stateToFen(s) {
 function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
 
 function findKing(s, color) {
-  for (let r = 0; r < 8; r++) {
+  for (let r = 0; r < 8; r++)
     for (let c = 0; c < 8; c++) {
       const p = s.board[r][c];
       if (p && p.color === color && p.type === 'k') return { r, c };
     }
-  }
   return null;
 }
 
 function isAttacked(s, tr, tc, byColor) {
-  // Pawn
   const pr = byColor === 'w' ? tr + 1 : tr - 1;
-  if (inBounds(pr, tc - 1)) {
-    const p = s.board[pr][tc - 1];
-    if (p && p.color === byColor && p.type === 'p') return true;
+  for (const dc of [-1, 1]) {
+    if (inBounds(pr, tc + dc)) {
+      const p = s.board[pr][tc + dc];
+      if (p && p.color === byColor && p.type === 'p') return true;
+    }
   }
-  if (inBounds(pr, tc + 1)) {
-    const p = s.board[pr][tc + 1];
-    if (p && p.color === byColor && p.type === 'p') return true;
-  }
-  // Knight
   const kn = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
   for (const [dr, dc] of kn) {
     const r = tr + dr, c = tc + dc;
@@ -761,8 +704,7 @@ function isAttacked(s, tr, tc, byColor) {
       if (p && p.color === byColor && p.type === 'n') return true;
     }
   }
-  // King
-  for (let dr = -1; dr <= 1; dr++) {
+  for (let dr = -1; dr <= 1; dr++)
     for (let dc = -1; dc <= 1; dc++) {
       if (!dr && !dc) continue;
       const r = tr + dr, c = tc + dc;
@@ -771,23 +713,7 @@ function isAttacked(s, tr, tc, byColor) {
         if (p && p.color === byColor && p.type === 'k') return true;
       }
     }
-  }
-  // Sliders
   const dirs = [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
-  dirs.forEach(([dr, dc], idx) => {
-    let r = tr + dr, c = tc + dc;
-    while (inBounds(r, c)) {
-      const p = s.board[r][c];
-      if (p) {
-        if (p.color === byColor) {
-          if (idx < 4 && (p.type === 'r' || p.type === 'q')) return true;
-          if (idx >= 4 && (p.type === 'b' || p.type === 'q')) return true;
-        }
-        break;
-      }
-      r += dr; c += dc;
-    }
-  });
   for (let i = 0; i < 8; i++) {
     const [dr, dc] = dirs[i];
     let r = tr + dr, c = tc + dc;
@@ -808,8 +734,7 @@ function isAttacked(s, tr, tc, byColor) {
 
 function isInCheck(s, color) {
   const k = findKing(s, color);
-  if (!k) return false;
-  return isAttacked(s, k.r, k.c, color === 'w' ? 'b' : 'w');
+  return k ? isAttacked(s, k.r, k.c, color === 'w' ? 'b' : 'w') : false;
 }
 
 function generatePseudoMoves(s, color) {
@@ -824,14 +749,11 @@ function generatePseudoMoves(s, color) {
         const promoR = color === 'w' ? 0 : 7;
         const r1 = r + dir;
         if (inBounds(r1, c) && !s.board[r1][c]) {
-          if (r1 === promoR) {
-            ['q', 'r', 'b', 'n'].forEach(pr => moves.push({ fr: r, fc: c, tr: r1, tc: c, promo: pr }));
-          } else {
-            moves.push({ fr: r, fc: c, tr: r1, tc: c });
+          if (r1 === promoR) ['q','r','b','n'].forEach(pr => moves.push({ fr:r, fc:c, tr:r1, tc:c, promo:pr }));
+          else {
+            moves.push({ fr:r, fc:c, tr:r1, tc:c });
             const r2 = r + dir * 2;
-            if (r === start && !s.board[r2][c]) {
-              moves.push({ fr: r, fc: c, tr: r2, tc: c, dbl: true });
-            }
+            if (r === start && !s.board[r2][c]) moves.push({ fr:r, fc:c, tr:r2, tc:c, dbl:true });
           }
         }
         for (const dc of [-1, 1]) {
@@ -839,22 +761,18 @@ function generatePseudoMoves(s, color) {
           if (!inBounds(r1, nc)) continue;
           const t = s.board[r1][nc];
           if (t && t.color !== color) {
-            if (r1 === promoR) {
-              ['q', 'r', 'b', 'n'].forEach(pr => moves.push({ fr: r, fc: c, tr: r1, tc: nc, promo: pr, cap: t }));
-            } else {
-              moves.push({ fr: r, fc: c, tr: r1, tc: nc, cap: t });
-            }
+            if (r1 === promoR) ['q','r','b','n'].forEach(pr => moves.push({ fr:r, fc:c, tr:r1, tc:nc, promo:pr, cap:t }));
+            else moves.push({ fr:r, fc:c, tr:r1, tc:nc, cap:t });
           } else if (s.ep && s.ep.r === r1 && s.ep.c === nc) {
-            moves.push({ fr: r, fc: c, tr: r1, tc: nc, epCap: true, cap: s.board[r][nc] });
+            moves.push({ fr:r, fc:c, tr:r1, tc:nc, epCap:true, cap:s.board[r][nc] });
           }
         }
       } else if (p.type === 'n') {
-        const kn = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
-        for (const [dr, dc] of kn) {
+        for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
           const nr = r + dr, nc = c + dc;
           if (!inBounds(nr, nc)) continue;
           const t = s.board[nr][nc];
-          if (!t || t.color !== color) moves.push({ fr: r, fc: c, tr: nr, tc: nc, cap: t });
+          if (!t || t.color !== color) moves.push({ fr:r, fc:c, tr:nr, tc:nc, cap:t });
         }
       } else if (p.type === 'b' || p.type === 'r' || p.type === 'q') {
         const dirs = [];
@@ -864,35 +782,30 @@ function generatePseudoMoves(s, color) {
           let nr = r + dr, nc = c + dc;
           while (inBounds(nr, nc)) {
             const t = s.board[nr][nc];
-            if (!t) moves.push({ fr: r, fc: c, tr: nr, tc: nc });
+            if (!t) moves.push({ fr:r, fc:c, tr:nr, tc:nc });
             else {
-              if (t.color !== color) moves.push({ fr: r, fc: c, tr: nr, tc: nc, cap: t });
+              if (t.color !== color) moves.push({ fr:r, fc:c, tr:nr, tc:nc, cap:t });
               break;
             }
             nr += dr; nc += dc;
           }
         }
       } else if (p.type === 'k') {
-        for (let dr = -1; dr <= 1; dr++) {
+        for (let dr = -1; dr <= 1; dr++)
           for (let dc = -1; dc <= 1; dc++) {
             if (!dr && !dc) continue;
             const nr = r + dr, nc = c + dc;
             if (!inBounds(nr, nc)) continue;
             const t = s.board[nr][nc];
-            if (!t || t.color !== color) moves.push({ fr: r, fc: c, tr: nr, tc: nc, cap: t });
+            if (!t || t.color !== color) moves.push({ fr:r, fc:c, tr:nr, tc:nc, cap:t });
           }
-        }
         const opp = color === 'w' ? 'b' : 'w';
         const row = color === 'w' ? 7 : 0;
         if (r === row && c === 4 && !isAttacked(s, row, 4, opp)) {
-          if (s.castling[color + 'K'] && !s.board[row][5] && !s.board[row][6] &&
-              !isAttacked(s, row, 5, opp) && !isAttacked(s, row, 6, opp)) {
-            moves.push({ fr: row, fc: 4, tr: row, tc: 6, castle: 'K' });
-          }
-          if (s.castling[color + 'Q'] && !s.board[row][3] && !s.board[row][2] && !s.board[row][1] &&
-              !isAttacked(s, row, 3, opp) && !isAttacked(s, row, 2, opp)) {
-            moves.push({ fr: row, fc: 4, tr: row, tc: 2, castle: 'Q' });
-          }
+          if (s.castling[color+'K'] && !s.board[row][5] && !s.board[row][6] && !isAttacked(s,row,5,opp) && !isAttacked(s,row,6,opp))
+            moves.push({ fr:row, fc:4, tr:row, tc:6, castle:'K' });
+          if (s.castling[color+'Q'] && !s.board[row][3] && !s.board[row][2] && !s.board[row][1] && !isAttacked(s,row,3,opp) && !isAttacked(s,row,2,opp))
+            moves.push({ fr:row, fc:4, tr:row, tc:2, castle:'Q' });
         }
       }
     }
@@ -905,23 +818,15 @@ function applyMove(s, m) {
   const p = ns.board[m.fr][m.fc];
   ns.board[m.fr][m.fc] = null;
   if (m.epCap) ns.board[m.fr][m.tc] = null;
-  if (m.castle === 'K') {
-    ns.board[m.tr][5] = ns.board[m.tr][7];
-    ns.board[m.tr][7] = null;
-  } else if (m.castle === 'Q') {
-    ns.board[m.tr][3] = ns.board[m.tr][0];
-    ns.board[m.tr][0] = null;
-  }
+  if (m.castle === 'K') { ns.board[m.tr][5] = ns.board[m.tr][7]; ns.board[m.tr][7] = null; }
+  else if (m.castle === 'Q') { ns.board[m.tr][3] = ns.board[m.tr][0]; ns.board[m.tr][0] = null; }
   ns.board[m.tr][m.tc] = m.promo ? { color: p.color, type: m.promo } : p;
-  if (p.type === 'k') {
-    ns.castling[p.color + 'K'] = false;
-    ns.castling[p.color + 'Q'] = false;
-  }
-  if (m.fr === 7 && m.fc === 0 || m.tr === 7 && m.tc === 0) ns.castling.wQ = false;
-  if (m.fr === 7 && m.fc === 7 || m.tr === 7 && m.tc === 7) ns.castling.wK = false;
-  if (m.fr === 0 && m.fc === 0 || m.tr === 0 && m.tc === 0) ns.castling.bQ = false;
-  if (m.fr === 0 && m.fc === 7 || m.tr === 0 && m.tc === 7) ns.castling.bK = false;
-  ns.ep = m.dbl ? { r: (m.fr + m.tr) / 2, c: m.fc } : null;
+  if (p.type === 'k') { ns.castling[p.color+'K'] = false; ns.castling[p.color+'Q'] = false; }
+  if (m.fr===7&&m.fc===0 || m.tr===7&&m.tc===0) ns.castling.wQ = false;
+  if (m.fr===7&&m.fc===7 || m.tr===7&&m.tc===7) ns.castling.wK = false;
+  if (m.fr===0&&m.fc===0 || m.tr===0&&m.tc===0) ns.castling.bQ = false;
+  if (m.fr===0&&m.fc===7 || m.tr===0&&m.tc===7) ns.castling.bK = false;
+  ns.ep = m.dbl ? { r: (m.fr + m.tr)/2, c: m.fc } : null;
   ns.halfmove = (p.type === 'p' || m.cap) ? 0 : ns.halfmove + 1;
   if (ns.turn === 'b') ns.fullmove++;
   ns.turn = ns.turn === 'w' ? 'b' : 'w';
@@ -937,81 +842,44 @@ function formatSan(s, m) {
   if (m.castle === 'Q') return 'O-O-O';
   const p = s.board[m.fr][m.fc];
   let san = p.type === 'p' ? '' : p.type.toUpperCase();
-  if (m.cap) {
-    if (p.type === 'p') san += FILES[m.fc];
-    san += 'x';
-  }
+  if (m.cap) { if (p.type === 'p') san += FILES[m.fc]; san += 'x'; }
   san += sqName(m.tr, m.tc);
   if (m.promo) san += '=' + m.promo.toUpperCase();
   const ns = applyMove(s, m);
-  if (isInCheck(ns, ns.turn)) {
-    san += getLegalMoves(ns, ns.turn).length === 0 ? '#' : '+';
-  }
+  if (isInCheck(ns, ns.turn)) san += getLegalMoves(ns, ns.turn).length === 0 ? '#' : '+';
   return san;
 }
 
-// ================= FALLBACK ALPHA-BETA ENGINE =================
+// ================= FAST FALLBACK ENGINE =================
 function evaluateBoard(s) {
   let score = 0;
-  for (let r = 0; r < 8; r++) {
+  for (let r = 0; r < 8; r++)
     for (let c = 0; c < 8; c++) {
       const p = s.board[r][c];
       if (!p) continue;
       let val = PIECE_VALUES[p.type];
-      const dist = Math.abs(3.5 - r) + Math.abs(3.5 - c);
-      if (p.type !== 'k') val += (7 - dist) * (p.type === 'p' ? 5 : 4);
+      if (p.type !== 'k') val += (7 - (Math.abs(3.5 - r) + Math.abs(3.5 - c))) * 4;
       score += p.color === 'w' ? val : -val;
     }
-  }
   return score;
 }
 
-function alphabeta(s, depth, alpha, beta, maximizing) {
+function quickFallbackBestMove(s) {
   const moves = getLegalMoves(s);
-  if (moves.length === 0) {
-    if (isInCheck(s, s.turn)) return maximizing ? -19000 - depth : 19000 + depth;
-    return 0;
-  }
-  if (depth === 0) return evaluateBoard(s);
-  moves.sort((a, b) => (b.cap ? PIECE_VALUES[b.cap.type] : 0) - (a.cap ? PIECE_VALUES[a.cap.type] : 0));
-  if (maximizing) {
-    let best = -Infinity;
-    for (const m of moves) {
-      const v = alphabeta(applyMove(s, m), depth - 1, alpha, beta, false);
-      if (v > best) best = v;
-      if (v > alpha) alpha = v;
-      if (beta <= alpha) break;
-    }
-    return best;
-  } else {
-    let best = Infinity;
-    for (const m of moves) {
-      const v = alphabeta(applyMove(s, m), depth - 1, alpha, beta, true);
-      if (v < best) best = v;
-      if (v < beta) beta = v;
-      if (beta <= alpha) break;
-    }
-    return best;
-  }
-}
-
-function fallbackAnalyze(s, depth = 2) {
-  const moves = getLegalMoves(s);
-  if (!moves.length) return { score: isInCheck(s, s.turn) ? (s.turn === 'w' ? -19000 : 19000) : 0, bestMove: null };
-  const maximizing = s.turn === 'w';
-  let bestMove = moves[0];
-  let bestVal = maximizing ? -Infinity : Infinity;
+  if (!moves.length) return { score: 0, bestMove: null };
+  const maxW = s.turn === 'w';
+  let best = moves[0];
+  let bestVal = maxW ? -Infinity : Infinity;
   for (const m of moves) {
-    const v = alphabeta(applyMove(s, m), depth - 1, -Infinity, Infinity, !maximizing);
-    if (maximizing ? v > bestVal : v < bestVal) {
-      bestVal = v;
-      bestMove = m;
-    }
+    const ns = applyMove(s, m);
+    let v = evaluateBoard(ns);
+    if (m.cap) v += (maxW ? 1 : -1) * PIECE_VALUES[m.cap.type] * 0.15;
+    if (maxW ? v > bestVal : v < bestVal) { bestVal = v; best = m; }
   }
-  return { score: bestVal, bestMove: uciOf(bestMove) };
+  return { score: bestVal, bestMove: uciOf(best) };
 }
 
-// ================= STOCKFISH 19 WORKER =================
+// ================= STOCKFISH 19 WORKER (INSTANT TIMEOUT) =================
 let sfWorker = null;
 let sfReady = false;
 let sfPending = null;
@@ -1024,132 +892,111 @@ function initStockfish() {
   try {
     sfWorker = new Worker('./stockfish-19-lite-single.js#./stockfish-19-lite-single.wasm');
     const timeout = setTimeout(() => {
-      if (!sfReady) {
-        status.textContent = 'Резервный движок (локально)';
-        dot.classList.remove('online');
-      }
-    }, 3000);
+      if (!sfReady) { status.textContent = 'Мгновенный режим'; dot.classList.remove('online'); }
+    }, 2500);
 
     sfWorker.onmessage = (e) => {
       const line = typeof e.data === 'string' ? e.data : '';
-      if (line === 'uciok') {
-        sfWorker.postMessage('isready');
-      } else if (line === 'readyok') {
+      if (line === 'uciok') sfWorker.postMessage('isready');
+      else if (line === 'readyok') {
         sfReady = true;
         clearTimeout(timeout);
-        status.textContent = 'Stockfish 19 активен';
+        status.textContent = 'Stockfish 19';
         dot.classList.add('online');
       } else if (line.startsWith('info ')) {
         const mCp = line.match(/score cp (-?\d+)/);
         const mMate = line.match(/score mate (-?\d+)/);
         if (mCp) sfLastEval = parseInt(mCp[1], 10);
-        else if (mMate) sfLastEval = (parseInt(mMate[1], 10) > 0 ? 15000 : -15000);
+        else if (mMate) sfLastEval = parseInt(mMate[1], 10) > 0 ? 15000 : -15000;
       } else if (line.startsWith('bestmove ')) {
         sfLastBest = line.split(' ')[1];
-        if (sfPending) {
-          const resolve = sfPending;
-          sfPending = null;
-          resolve({ score: sfLastEval, bestMove: sfLastBest });
-        }
+        if (sfPending) { const r = sfPending; sfPending = null; r({ score: sfLastEval, bestMove: sfLastBest }); }
       }
     };
-    sfWorker.onerror = () => {
-      sfReady = false;
-      status.textContent = 'Резервный движок';
-      dot.classList.remove('online');
-    };
+    sfWorker.onerror = () => { sfReady = false; status.textContent = 'Мгновенный режим'; dot.classList.remove('online'); };
     sfWorker.postMessage('uci');
   } catch {
-    status.textContent = 'Резервный движок';
+    status.textContent = 'Мгновенный режим';
     dot.classList.remove('online');
   }
 }
 
-function analyzePosition(s, movetime = 450) {
+function analyzeFast(s, movetime = 60) {
   return new Promise((resolve) => {
-    if (sfReady && sfWorker) {
-      sfLastEval = 0;
-      sfLastBest = null;
-      sfPending = (res) => {
-        // Stockfish reports score from side-to-move perspective; convert to White perspective
-        const wScore = s.turn === 'w' ? res.score : -res.score;
-        resolve({ score: wScore, bestMove: res.bestMove });
-      };
-      sfWorker.postMessage('position fen ' + stateToFen(s));
-      sfWorker.postMessage('go movetime ' + movetime);
-    } else {
-      setTimeout(() => resolve(fallbackAnalyze(s, 2)), 40);
+    if (!sfReady || !sfWorker) {
+      resolve(quickFallbackBestMove(s));
+      return;
     }
+    let done = false;
+    const guard = setTimeout(() => {
+      if (done) return;
+      done = true;
+      sfPending = null;
+      try { sfWorker.postMessage('stop'); } catch {}
+      resolve(quickFallbackBestMove(s));
+    }, movetime + 140);
+
+    sfLastEval = 0;
+    sfLastBest = null;
+    sfPending = (res) => {
+      if (done) return;
+      done = true;
+      clearTimeout(guard);
+      const wScore = s.turn === 'w' ? res.score : -res.score;
+      resolve({ score: wScore, bestMove: res.bestMove });
+    };
+    sfWorker.postMessage('position fen ' + stateToFen(s));
+    sfWorker.postMessage('go movetime ' + movetime);
   });
 }
 
-// ================= GAME & UI STATE =================
+// ================= GAME STATE =================
 let state = createInitialState();
-let history = []; // { stateBefore, move, san, uci, evalBefore, evalAfter, bestBefore, cls, explain }
+let history = [];
 let viewIndex = -1;
 let selectedSq = null;
 let legalTargets = [];
 let flipped = false;
-let playerSide = 'both'; // 'w' | 'b' | 'both'
-let busy = false;
-let pendingPromo = null;
+let playerSide = 'both';
+let hintMoveUci = null;
+let lastEvalCache = 0;
 
 function currentBoardState() {
-  if (viewIndex < 0 || viewIndex >= history.length) return state;
-  return history[viewIndex].stateAfter;
+  return (viewIndex < 0 || viewIndex >= history.length) ? state : history[viewIndex].stateAfter;
 }
 
 function detectOpening(uciSeq) {
   let best = { eco: 'ECO', name: 'Начальная позиция' };
   let bestLen = 0;
   for (const [line, eco, name] of OPENINGS) {
-    if (uciSeq === line || uciSeq.startsWith(line + ' ')) {
-      if (line.length > bestLen) {
-        bestLen = line.length;
-        best = { eco, name };
-      }
+    if ((uciSeq === line || uciSeq.startsWith(line + ' ')) && line.length > bestLen) {
+      bestLen = line.length;
+      best = { eco, name };
     }
   }
   return best;
 }
 
 function classifyMove(isBook, moverColor, bestUci, playedUci, evalBefore, evalAfter, moveObj) {
-  if (isBook) {
-    return {
-      cls: CLASSIFICATIONS.book,
-      explain: 'Классический теоретический ход из дебютной книги.'
-    };
-  }
+  if (isBook) return { cls: CLASSIFICATIONS.book, explain: 'Теоретический ход из дебютной книги.' };
   const delta = moverColor === 'w' ? (evalAfter - evalBefore) : (evalBefore - evalAfter);
   const loss = Math.max(0, -delta);
   const isBest = playedUci === bestUci;
 
-  if (moveObj.cap && loss <= 25 && delta >= 180) {
-    return {
-      cls: CLASSIFICATIONS.brilliant,
-      explain: 'Фантастический тактический удар! Вы перехватываете инициативу и получаете решающее преимущество.'
-    };
-  }
+  if (moveObj.cap && loss <= 25 && delta >= 180) return { cls: CLASSIFICATIONS.brilliant, explain: 'Блестящий тактический удар с сохранением перевеса.' };
   if (isBest && loss <= 10) {
-    if (delta >= 120) {
-      return {
-        cls: CLASSIFICATIONS.great,
-        explain: 'Замечательный ход! Единственный или сильнейший ресурс, резко улучшающий позицию.'
-      };
-    }
-    return {
-      cls: CLASSIFICATIONS.best,
-      explain: 'Это лучший ход по оценке движка — позиция максимально усиливается.'
-    };
+    if (delta >= 120) return { cls: CLASSIFICATIONS.great, explain: 'Замечательный ход, резко улучшающий позицию.' };
+    return { cls: CLASSIFICATIONS.best, explain: 'Сильнейший ход по оценке движка.' };
   }
-  if (loss <= 25) return { cls: CLASSIFICATIONS.excellent, explain: 'Отличный ход, почти не уступающий сильнейшему продолжению.' };
-  if (loss <= 55) return { cls: CLASSIFICATIONS.good, explain: 'Хороший, надёжный ход, сохраняющий устойчивую позицию.' };
-  if (loss <= 110) return { cls: CLASSIFICATIONS.inaccuracy, explain: `Неточность: теряется около ${(loss/100).toFixed(1)} пешки. Было сильнее.` };
-  if (loss <= 250) return { cls: CLASSIFICATIONS.mistake, explain: `Ошибка: соперник получает заметное преимущество (потеря ${(loss/100).toFixed(1)} пешки).` };
-  return { cls: CLASSIFICATIONS.blunder, explain: `Грубый зевок! Позиция резко ухудшается (потеря ${(loss/100).toFixed(1)} пешки).` };
+  if (loss <= 25) return { cls: CLASSIFICATIONS.excellent, explain: 'Отличный ход, почти не уступающий лучшему.' };
+  if (loss <= 55) return { cls: CLASSIFICATIONS.good, explain: 'Хороший, надёжный ход.' };
+  if (loss <= 110) return { cls: CLASSIFICATIONS.inaccuracy, explain: `Неточность: потеря около ${(loss/100).toFixed(1)} пешки.` };
+  if (loss <= 250) return { cls: CLASSIFICATIONS.mistake, explain: `Ошибка: потеря около ${(loss/100).toFixed(1)} пешки.` };
+  return { cls: CLASSIFICATIONS.blunder, explain: `Зевок: потеря около ${(loss/100).toFixed(1)} пешки.` };
 }
 
-function drawArrow(fromUci) {
+// Compact, neat arrow (smaller shaft & head)
+function drawArrow(fromUci, color = 'rgba(150, 188, 75, 0.85)') {
   const layer = document.getElementById('arrowLayer');
   layer.innerHTML = '';
   if (!fromUci || fromUci.length < 4) return;
@@ -1163,16 +1010,18 @@ function drawArrow(fromUci) {
   const [x1, y1] = sqToXY(m.fr, m.fc);
   const [x2, y2] = sqToXY(m.tr, m.tc);
   const angle = Math.atan2(y2 - y1, x2 - x1);
+  const sx = x1 + Math.cos(angle) * 18;
+  const sy = y1 + Math.sin(angle) * 18;
   const tx = x2 - Math.cos(angle) * 24;
   const ty = y2 - Math.sin(angle) * 24;
   layer.innerHTML = `
     <defs>
-      <marker id="ah" markerWidth="6" markerHeight="6" refX="2" refY="3" orient="auto">
-        <polygon points="0 0, 6 3, 0 6" fill="rgba(150, 188, 75, 0.88)" />
+      <marker id="ah" markerWidth="4.5" markerHeight="4.5" refX="1.8" refY="2.25" orient="auto">
+        <polygon points="0 0, 4.5 2.25, 0 4.5" fill="${color}" />
       </marker>
     </defs>
-    <line x1="${x1}" y1="${y1}" x2="${tx}" y2="${ty}"
-      stroke="rgba(150, 188, 75, 0.82)" stroke-width="18" stroke-linecap="round" marker-end="url(#ah)" />
+    <line x1="${sx}" y1="${sy}" x2="${tx}" y2="${ty}"
+      stroke="${color}" stroke-width="10" stroke-linecap="round" marker-end="url(#ah)" />
   `;
 }
 
@@ -1191,32 +1040,18 @@ function renderBoard() {
       const sq = document.createElement('div');
       sq.className = 'sq ' + (isLight ? 'light' : 'dark');
 
-      if (activeEntry && ((activeEntry.move.fr === r && activeEntry.move.fc === c) || (activeEntry.move.tr === r && activeEntry.move.tc === c))) {
+      if (activeEntry && ((activeEntry.move.fr===r&&activeEntry.move.fc===c) || (activeEntry.move.tr===r&&activeEntry.move.tc===c)))
         sq.classList.add('last-move');
-      }
       if (selectedSq && selectedSq.r === r && selectedSq.c === c) sq.classList.add('selected');
       if (kingInCheck && kingInCheck.r === r && kingInCheck.c === c) sq.classList.add('in-check');
 
-      if (dc === 0) {
-        const cr = document.createElement('span');
-        cr.className = 'coord rank';
-        cr.textContent = 8 - r;
-        sq.appendChild(cr);
-      }
-      if (dr === 7) {
-        const cf = document.createElement('span');
-        cf.className = 'coord file';
-        cf.textContent = FILES[c];
-        sq.appendChild(cf);
-      }
+      if (dc === 0) { const cr = document.createElement('span'); cr.className = 'coord rank'; cr.textContent = 8 - r; sq.appendChild(cr); }
+      if (dr === 7) { const cf = document.createElement('span'); cf.className = 'coord file'; cf.textContent = FILES[c]; sq.appendChild(cf); }
 
       const p = bs.board[r][c];
-      if (p) {
-        sq.insertAdjacentHTML('beforeend', PIECE_SVG[p.color + p.type.toUpperCase()]);
-      }
+      if (p) sq.insertAdjacentHTML('beforeend', PIECE_SVG[p.color + p.type.toUpperCase()]);
 
-      const target = legalTargets.find(m => m.tr === r && m.tc === c);
-      if (target) {
+      if (legalTargets.some(m => m.tr === r && m.tc === c)) {
         const mark = document.createElement('div');
         mark.className = p ? 'legal-ring' : 'legal-dot';
         sq.appendChild(mark);
@@ -1235,7 +1070,6 @@ function renderBoard() {
     }
   }
 
-  // Opening & turn
   const uciSeq = history.slice(0, (viewIndex >= 0 ? viewIndex : history.length - 1) + 1).map(h => h.uci).join(' ');
   const op = detectOpening(uciSeq);
   document.getElementById('openingName').textContent = op.name;
@@ -1243,24 +1077,17 @@ function renderBoard() {
 
   const legals = getLegalMoves(bs);
   const ti = document.getElementById('turnIndicator');
-  if (legals.length === 0) {
-    ti.textContent = isInCheck(bs, bs.turn)
-      ? `Мат! Победили ${bs.turn === 'w' ? 'чёрные' : 'белые'}`
-      : 'Пат (ничья)';
-  } else {
-    ti.textContent = bs.turn === 'w' ? 'Ход белых' : 'Ход чёрных';
-  }
+  ti.textContent = legals.length === 0
+    ? (isInCheck(bs, bs.turn) ? `Мат! Победили ${bs.turn === 'w' ? 'чёрные' : 'белые'}` : 'Пат (ничья)')
+    : (bs.turn === 'w' ? 'Ход белых' : 'Ход чёрных');
 
   document.getElementById('topAvatar').textContent = flipped ? '♙' : '♟';
   document.getElementById('topName').textContent = flipped ? 'Белые' : 'Чёрные';
   document.getElementById('bottomAvatar').textContent = flipped ? '♟' : '♙';
   document.getElementById('bottomName').textContent = flipped ? 'Чёрные' : 'Белые';
 
-  if (activeEntry && activeEntry.cls && activeEntry.cls.key !== 'book' && activeEntry.bestBefore && activeEntry.bestBefore !== activeEntry.uci) {
-    drawArrow(activeEntry.bestBefore);
-  } else {
-    drawArrow(null);
-  }
+  if (hintMoveUci) drawArrow(hintMoveUci, 'rgba(27, 172, 166, 0.92)');
+  else drawArrow(null);
 
   renderMoveList();
   renderReviewCard(activeEntry);
@@ -1275,9 +1102,8 @@ function renderMoveList() {
     row.className = 'move-row';
     const num = document.createElement('div');
     num.className = 'move-num';
-    num.textContent = `${Math.floor(i / 2) + 1}.`;
+    num.textContent = `${Math.floor(i/2)+1}.`;
     row.appendChild(num);
-
     for (let j = 0; j < 2; j++) {
       const idx = i + j;
       const cell = document.createElement('div');
@@ -1295,7 +1121,7 @@ function renderMoveList() {
         const txt = document.createElement('span');
         txt.textContent = h.san;
         cell.appendChild(txt);
-        cell.onclick = () => { viewIndex = idx; renderBoard(); };
+        cell.onclick = () => { viewIndex = idx; hintMoveUci = null; renderBoard(); };
       }
       row.appendChild(cell);
     }
@@ -1310,22 +1136,20 @@ function renderReviewCard(entry) {
     card.innerHTML = `
       <div class="review-top">
         <div class="review-icon" style="background: var(--c-book);">📖</div>
-        <div class="review-move-title">Сделайте ход</div>
+        <div class="review-move-title">Игра с самим собой</div>
       </div>
-      <div class="review-explain">Каждый ход оценивается движком в стиле Chess.com (без полоски оценки).</div>
+      <div class="review-explain">Бот не ходит сам. Нажмите «Подсказка лучшего хода» для стрелки.</div>
     `;
     return;
   }
-  const bestLine = entry.bestBefore && entry.bestBefore !== entry.uci
-    ? `<div class="review-best">Лучший ход был: ${entry.bestBefore}</div>`
-    : '';
+  const hintNote = hintMoveUci ? `<div class="review-best">Подсказка: ${hintMoveUci}</div>` : '';
   card.innerHTML = `
     <div class="review-top">
       <div class="review-icon" style="background: ${entry.cls.color};">${entry.cls.sym}</div>
       <div class="review-move-title">${entry.san} — ${entry.cls.label}</div>
     </div>
     <div class="review-explain">${entry.explain}</div>
-    ${bestLine}
+    ${hintNote}
   `;
 }
 
@@ -1333,8 +1157,7 @@ function renderStats() {
   const counts = {};
   Object.keys(CLASSIFICATIONS).forEach(k => counts[k] = 0);
   history.forEach(h => { if (h.cls) counts[h.cls.key]++; });
-  const grid = document.getElementById('statsGrid');
-  grid.innerHTML = Object.values(CLASSIFICATIONS).map(c => `
+  document.getElementById('statsGrid').innerHTML = Object.values(CLASSIFICATIONS).map(c => `
     <div class="stat-item">
       <span class="stat-label"><span class="stat-dot" style="background:${c.color}"></span>${c.sym}</span>
       <strong>${counts[c.key]}</strong>
@@ -1343,24 +1166,13 @@ function renderStats() {
 }
 
 function onSquareClick(r, c) {
-  if (busy) return;
-  if (viewIndex >= 0 && viewIndex < history.length - 1) {
-    viewIndex = -1;
-    renderBoard();
-    return;
-  }
-  if (playerSide !== 'both' && state.turn !== playerSide) return;
-
+  if (viewIndex >= 0 && viewIndex < history.length - 1) { viewIndex = -1; renderBoard(); return; }
   const targetMove = legalTargets.filter(m => m.tr === r && m.tc === c);
   if (targetMove.length > 0) {
-    if (targetMove.length > 1 && targetMove[0].promo) {
-      openPromo(targetMove);
-    } else {
-      executeMove(targetMove[0]);
-    }
+    if (targetMove.length > 1 && targetMove[0].promo) openPromo(targetMove);
+    else executeMoveInstant(targetMove[0]);
     return;
   }
-
   const p = state.board[r][c];
   if (p && p.color === state.turn) {
     selectedSq = { r, c };
@@ -1377,23 +1189,23 @@ function openPromo(moves) {
   const box = document.getElementById('promoBox');
   box.innerHTML = '';
   const color = state.turn;
-  ['q', 'r', 'b', 'n'].forEach(pr => {
+  ['q','r','b','n'].forEach(pr => {
     const btn = document.createElement('button');
     btn.className = 'promo-btn';
     btn.innerHTML = PIECE_SVG[color + pr.toUpperCase()];
     btn.onclick = () => {
       overlay.classList.remove('open');
       const mv = moves.find(m => m.promo === pr);
-      if (mv) executeMove(mv);
+      if (mv) executeMoveInstant(mv);
     };
     box.appendChild(btn);
   });
   overlay.classList.add('open');
 }
 
-async function executeMove(move) {
-  busy = true;
-  document.getElementById('thinkingText').textContent = 'Анализ...';
+// Instant move execution + background non-blocking evaluation
+function executeMoveInstant(move) {
+  hintMoveUci = null;
   selectedSq = null;
   legalTargets = [];
 
@@ -1402,7 +1214,6 @@ async function executeMove(move) {
   const san = formatSan(beforeState, move);
   const uci = uciOf(move);
 
-  const beforeAnalysis = await analyzePosition(beforeState, 350);
   state = applyMove(beforeState, move);
   const afterState = cloneState(state);
 
@@ -1410,57 +1221,44 @@ async function executeMove(move) {
 
   const uciSeq = [...history.map(h => h.uci), uci].join(' ');
   const isBook = BOOK_SET.has(uciSeq);
-  const afterAnalysis = await analyzePosition(afterState, 350);
+  const evalBefore = lastEvalCache;
 
-  const { cls, explain } = classifyMove(
-    isBook, moverColor, beforeAnalysis.bestMove, uci,
-    beforeAnalysis.score, afterAnalysis.score, move
-  );
-
-  history.push({
+  const entry = {
     stateBefore: beforeState,
     stateAfter: afterState,
     move, san, uci,
-    bestBefore: beforeAnalysis.bestMove,
-    evalBefore: beforeAnalysis.score,
-    evalAfter: afterAnalysis.score,
-    cls, explain
+    cls: isBook ? CLASSIFICATIONS.book : CLASSIFICATIONS.good,
+    explain: isBook ? 'Теоретический ход из дебютной книги.' : 'Оценка обновляется...'
+  };
+  history.push(entry);
+  viewIndex = -1;
+  renderBoard();
+
+  // Refine classification in background without blocking moves
+  const entryIdx = history.length - 1;
+  analyzeFast(afterState, 50).then((afterRes) => {
+    const evalAfter = afterRes.score;
+    lastEvalCache = evalAfter;
+    const { cls, explain } = classifyMove(isBook, moverColor, afterRes.bestMove, uci, evalBefore, evalAfter, move);
+    if (history[entryIdx]) {
+      history[entryIdx].cls = cls;
+      history[entryIdx].explain = explain;
+      renderBoard();
+    }
   });
-  viewIndex = -1;
-  busy = false;
-  document.getElementById('thinkingText').textContent = '';
-  renderBoard();
-
-  maybeTriggerBotMove();
 }
 
-async function maybeTriggerBotMove() {
-  if (playerSide === 'both') return;
-  if (state.turn === playerSide) return;
-  const legals = getLegalMoves(state);
+document.getElementById('hintBtn').onclick = async () => {
+  const bs = currentBoardState();
+  const legals = getLegalMoves(bs);
   if (!legals.length) return;
-  busy = true;
-  document.getElementById('thinkingText').textContent = 'Бот думает...';
-  const res = await analyzePosition(state, 500);
-  let mv = res.bestMove ? legals.find(m => uciOf(m) === res.bestMove) : null;
-  if (!mv) mv = legals[Math.floor(Math.random() * legals.length)];
-  busy = false;
-  await executeMove(mv);
-}
-
-function resetGame() {
-  state = createInitialState();
-  history = [];
-  viewIndex = -1;
-  selectedSq = null;
-  legalTargets = [];
-  busy = false;
+  document.getElementById('thinkingText').textContent = 'Подсказка...';
+  const res = await analyzeFast(bs, 70);
+  hintMoveUci = res.bestMove || uciOf(legals[0]);
   document.getElementById('thinkingText').textContent = '';
   renderBoard();
-  maybeTriggerBotMove();
-}
+};
 
-// Controls
 document.querySelectorAll('.side-selector .btn').forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll('.side-selector .btn').forEach(b => b.classList.remove('active'));
@@ -1468,21 +1266,32 @@ document.querySelectorAll('.side-selector .btn').forEach(btn => {
     playerSide = btn.dataset.side;
     if (playerSide === 'b') flipped = true;
     else if (playerSide === 'w') flipped = false;
-    resetGame();
+    renderBoard();
   };
 });
 
-document.getElementById('newGameBtn').onclick = resetGame;
+document.getElementById('newGameBtn').onclick = () => {
+  state = createInitialState();
+  history = [];
+  viewIndex = -1;
+  selectedSq = null;
+  legalTargets = [];
+  hintMoveUci = null;
+  lastEvalCache = 0;
+  renderBoard();
+};
+
 document.getElementById('undoBtn').onclick = () => {
-  if (!history.length || busy) return;
-  const steps = playerSide === 'both' ? 1 : Math.min(2, history.length);
-  for (let i = 0; i < steps; i++) history.pop();
+  if (!history.length) return;
+  history.pop();
   state = history.length ? cloneState(history[history.length - 1].stateAfter) : createInitialState();
   viewIndex = -1;
   selectedSq = null;
   legalTargets = [];
+  hintMoveUci = null;
   renderBoard();
 };
+
 document.getElementById('flipBtn').onclick = () => { flipped = !flipped; renderBoard(); };
 
 initStockfish();
