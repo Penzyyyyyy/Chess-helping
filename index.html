@@ -729,91 +729,171 @@ function drawHintArrow(uci){
   svg.innerHTML = `<defs><marker id="arr" markerWidth="4" markerHeight="4" refX="1.6" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="rgba(27,172,166,0.95)"/></marker></defs><line x1="${sx}" y1="${sy}" x2="${tx}" y2="${ty}" stroke="rgba(27,172,166,0.95)" stroke-width="9" stroke-linecap="round" marker-end="url(#arr)"/>`;
 }
 
-function render(){
-  applyBoardTheme();
-  const hasBoardImg = Boolean((THEME_MANIFEST.boards[currentBoardTheme]||{}).url);
+function ensureBoardPool(){
   const boardEl=document.getElementById('board');
+  if(boardEl.children.length===64) return;
   boardEl.innerHTML='';
-  const last=history.length?history[history.length-1].move:null;
-  const st=positionStatus(state);
-  const chk=(st.type==='check'||st.type==='checkmate')?findKing(state,state.turn):null;
-
-  for(let dr=0;dr<8;dr++) for(let dc=0;dc<8;dc++){
-    const r=flipped?7-dr:dr, c=flipped?7-dc:dc;
-    const isLight=(r+c)%2===0;
+  for(let i=0;i<64;i++){
     const sq=document.createElement('div');
-    sq.className='sq '+(isLight?'light':'dark')+(hasBoardImg?'':' solid');
-    if(!setupMode&&last&&((last.fr===r&&last.fc===c)||(last.tr===r&&last.tc===c))) sq.classList.add('last');
-    if(selected&&selected.r===r&&selected.c===c) sq.classList.add('sel');
-    if(chk&&chk.r===r&&chk.c===c) sq.classList.add('check');
-    if(dc===0){ const cr=document.createElement('span'); cr.className='coord r'; cr.textContent=8-r; sq.appendChild(cr); }
-    if(dr===7){ const cf=document.createElement('span'); cf.className='coord f'; cf.textContent=FILES[c]; sq.appendChild(cf); }
-    const p=state.board[r][c];
-    if(p) sq.innerHTML+=pieceImgHtml(p.color,p.type);
-    if(!setupMode&&targets.some(m=>m.tr===r&&m.tc===c)){
-      const mk=document.createElement('div'); mk.className=p?'ring-move':'dot-move'; sq.appendChild(mk);
-    }
-    sq.onclick=()=>onSqClick(r,c);
+    sq.className='sq';
+    const cr=document.createElement('span'); cr.className='coord r'; sq.appendChild(cr);
+    const cf=document.createElement('span'); cf.className='coord f'; sq.appendChild(cf);
+    const img=document.createElement('img'); img.className='piece-img'; img.decoding='async'; img.referrerPolicy='no-referrer'; img.style.display='none'; sq.appendChild(img);
+    const mk=document.createElement('div'); mk.style.display='none'; sq.appendChild(mk);
     boardEl.appendChild(sq);
   }
+}
 
-  document.getElementById('turnLabel').textContent = st.text;
-  document.getElementById('hintLabel').textContent = hintUci ? `Подсказка: ${hintUci}` : '';
-  drawHintArrow(hintUci);
+function drawHintArrow(uci){
+  const svg=document.getElementById('arrowLayer');
+  const m=parseUci(uci);
+  if(!m){ svg.innerHTML=''; return; }
+  const xy=(r,c)=>[(flipped?7-c:c)*100+50,(flipped?7-r:r)*100+50];
+  const [x1,y1]=xy(m.fr,m.fc),[x2,y2]=xy(m.tr,m.tc);
+  const a=Math.atan2(y2-y1,x2-x1);
+  const sx=x1+Math.cos(a)*16,sy=y1+Math.sin(a)*16,tx=x2-Math.cos(a)*22,ty=y2-Math.sin(a)*22;
+  svg.innerHTML=`<defs><marker id="arr" markerWidth="4" markerHeight="4" refX="1.6" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="rgba(27,172,166,0.95)"/></marker></defs><line x1="${sx}" y1="${sy}" x2="${tx}" y2="${ty}" stroke="rgba(27,172,166,0.95)" stroke-width="9" stroke-linecap="round" marker-end="url(#arr)"/>`;
+}
 
-  const banner = document.getElementById('mateBanner');
-  if(!setupMode && st.type==='normal'){
-    const mate = findMateInMoves(state, 3);
+let mateTimer=null, mateSeq=0;
+function scheduleMateCheck(){
+  clearTimeout(mateTimer);
+  const banner=document.getElementById('mateBanner');
+  const st=positionStatus(state);
+  if(setupMode || st.type!=='normal'){ banner.classList.remove('show'); return; }
+  const seq=++mateSeq;
+  mateTimer=setTimeout(()=>{
+    if(seq!==mateSeq) return;
+    const mate=findMateInMoves(state,3);
+    if(seq!==mateSeq) return;
     if(mate){
-      const who = mate.side==='w'?'Белые':'Чёрные';
-      banner.textContent = `⚡ ${who}: мат в ${mate.moves} ${mate.moves===1?'ход':mate.moves<5?'хода':'ходов'} (ход ${mate.uci})`;
+      const who=mate.side==='w'?'Белые':'Чёрные';
+      banner.textContent=`⚡ ${who}: мат в ${mate.moves} ${mate.moves===1?'ход':mate.moves<5?'хода':'ходов'} (ход ${mate.uci})`;
       banner.classList.add('show');
     } else {
       banner.classList.remove('show');
     }
-  } else {
-    banner.classList.remove('show');
+  }, 45);
+}
+
+let rafId=null;
+function requestRender(){
+  if(rafId) return;
+  rafId=requestAnimationFrame(()=>{ rafId=null; renderNow(); });
+}
+
+function renderNow(){
+  ensureBoardPool();
+  applyBoardTheme();
+  const hasBoardImg=Boolean((THEME_MANIFEST.boards[currentBoardTheme]||{}).url);
+  const boardEl=document.getElementById('board');
+  const last=history.length?history[history.length-1].move:null;
+  const st=positionStatus(state);
+  const chk=(st.type==='check'||st.type==='checkmate')?findKing(state,state.turn):null;
+  const targetMap=new Map();
+  if(!setupMode) for(const m of targets) targetMap.set(m.tr*8+m.tc,m);
+
+  let idx=0;
+  for(let dr=0;dr<8;dr++) for(let dc=0;dc<8;dc++){
+    const r=flipped?7-dr:dr, c=flipped?7-dc:dc;
+    const isLight=(r+c)%2===0;
+    const sq=boardEl.children[idx++];
+    let cls='sq '+(isLight?'light':'dark')+(hasBoardImg?'':' solid');
+    if(!setupMode&&last&&((last.fr===r&&last.fc===c)||(last.tr===r&&last.tc===c))) cls+=' last';
+    if(selected&&selected.r===r&&selected.c===c) cls+=' sel';
+    if(chk&&chk.r===r&&chk.c===c) cls+=' check';
+    if(sq.className!==cls) sq.className=cls;
+    sq.onclick=()=>onSqClick(r,c);
+
+    const cr=sq.children[0], cf=sq.children[1], img=sq.children[2], mk=sq.children[3];
+    const rTxt=dc===0?String(8-r):'';
+    const fTxt=dr===7?String(FILES[c]):'';
+    if(cr.textContent!==rTxt) cr.textContent=rTxt;
+    if(cf.textContent!==fTxt) cf.textContent=fTxt;
+
+    const p=state.board[r][c];
+    if(p){
+      const url=pieceUrl(p.color,p.type);
+      if(img.dataset.src!==url){ img.dataset.src=url; img.src=url; }
+      if(img.style.display!=='block') img.style.display='block';
+    } else if(img.style.display!=='none'){
+      img.style.display='none';
+    }
+
+    const hit=!setupMode&&targetMap.has(r*8+c);
+    if(hit){
+      const mCls=p?'ring-move':'dot-move';
+      if(mk.className!==mCls) mk.className=mCls;
+      if(mk.style.display!=='block') mk.style.display='block';
+    } else if(mk.style.display!=='none'){
+      mk.style.display='none';
+    }
   }
 
-  document.getElementById('evalTitle').textContent = lastEval.label;
-  document.getElementById('evalTag').textContent = lastEval.tag;
-  document.getElementById('evalSub').textContent = st.type==='checkmate' || st.type==='stalemate' ? st.text : lastEval.sub;
+  document.getElementById('turnLabel').textContent=st.text;
+  document.getElementById('hintLabel').textContent=hintUci?`Подсказка: ${hintUci}`:'';
+  drawHintArrow(hintUci);
+
+  document.getElementById('evalTitle').textContent=lastEval.label;
+  document.getElementById('evalTag').textContent=lastEval.tag;
+  document.getElementById('evalSub').textContent=(st.type==='checkmate'||st.type==='stalemate')?st.text:lastEval.sub;
 
   const mb=document.getElementById('movesBox');
   if(!history.length) mb.textContent='Ходов пока нет';
   else mb.innerHTML=history.map((h,i)=>(i%2===0?`<b>${i/2+1}.</b> `:'')+`${h.uci} <i>(${h.tag})</i> `).join('');
+
+  scheduleMateCheck();
 }
 
-function buildPalette(){
-  const pal=document.getElementById('palette');
-  pal.innerHTML='';
-  const palItems=[];
-  for(const col of ['w','b']) for(const tp of ['k','q','r','b','n','p']){
-    const btn=document.createElement('button');
-    btn.className='pal-btn'+(col==='b'?' dark-bg':'');
-    btn.innerHTML=pieceImgHtml(col,tp);
-    btn.onclick=()=>{
-      setupTool={color:col,type:tp,erase:false};
-      palItems.forEach(x=>x.classList.remove('active'));
-      btn.classList.add('active');
-    };
-    pal.appendChild(btn); palItems.push(btn);
-  }
-  if(palItems[5]) palItems[5].classList.add('active');
-  window._palItems = palItems;
+function render(){ requestRender(); }
+
+function evalFenCp(fen, cb){
+  const localCp=(s)=>{
+    const base=materialScore(s);
+    return s.turn==='w'?base:-base;
+  };
+  const fallback=localCp(state);
+  if(!sfReady||!sf){ cb(fallback,false); return; }
+  const done=(cp,isEngine)=>{
+    if(done.called) return;
+    done.called=true;
+    clearTimeout(tm);
+    cb(cp,isEngine);
+  };
+  const tm=setTimeout(()=>{ try{sf.postMessage('stop');}catch{} done(fallback,false); },160);
+  const prevOnMsg=sf.onmessage;
+  let lastCp=null;
+  sf.onmessage=(e)=>{
+    const l=typeof e.data==='string'?e.data:'';
+    const mCp=l.match(/\bscore cp (-?\d+)/);
+    const mMate=l.match(/\bscore mate (-?\d+)/);
+    if(mMate){ const mv=parseInt(mMate[1],10); lastCp=mv>0?10000-mv*50:-10000-mv*50; }
+    else if(mCp){ lastCp=parseInt(mCp[1],10); }
+    if(l.startsWith('bestmove ')){
+      sf.onmessage=prevOnMsg;
+      done(lastCp!==null?lastCp:fallback, lastCp!==null);
+    }
+  };
+  sf.postMessage('position fen '+fen);
+  sf.postMessage('go depth 8');
 }
 
-function initThemeSelectors(){
-  const pSel = document.getElementById('pieceThemeSelect');
-  const bSel = document.getElementById('boardThemeSelect');
-  Object.entries(THEME_MANIFEST.pieces).forEach(([k,v])=>{
-    const o=document.createElement('option'); o.value=k; o.textContent=v.name; if(k===currentPieceTheme) o.selected=true; pSel.appendChild(o);
-  });
-  Object.entries(THEME_MANIFEST.boards).forEach(([k,v])=>{
-    const o=document.createElement('option'); o.value=k; o.textContent=v.name; if(k===currentBoardTheme) o.selected=true; bSel.appendChild(o);
-  });
-  pSel.onchange=()=>{ currentPieceTheme=pSel.value; buildPalette(); render(); };
-  bSel.onchange=()=>{ currentBoardTheme=bSel.value; render(); };
+function classifyWithCp(beforeState, afterState, move, beforeCp, afterCpFromMoverSide){
+  const st=positionStatus(afterState);
+  if(st.type==='checkmate') return { label:'Мат', tag:'#' };
+  if(st.type==='stalemate') return { label:'Пат', tag:'½' };
+  // afterCpFromMoverSide is from afterState.turn (opponent), so negate for mover
+  const moverAfterCp=-afterCpFromMoverSide;
+  const loss=beforeCp-moverAfterCp; // >0 means mover lost centipawns
+  const sacCap=move.cap && (PIECE_VAL[move.cap.type] < PIECE_VAL[(beforeState.board[move.fr][move.fc]||{}).type||'p']);
+  const isCheck=st.type==='check';
+
+  if(loss<=0 && (sacCap || (isCheck && loss<=-80))) return { label:'Бриллиантовый ход', tag:'!!' };
+  if(loss<=15) return { label:'Лучший / сильный ход', tag:'★' };
+  if(loss<=55) return { label:'Хороший ход', tag:'+' };
+  if(loss<=120) return { label:'Неточность', tag:'?!' };
+  if(loss<=260) return { label:'Ошибка', tag:'?' };
+  return { label:'Зевок', tag:'??' };
 }
 
 function onSqClick(r,c){
@@ -840,13 +920,30 @@ function onSqClick(r,c){
 
 function doMove(m){
   const before=cloneState(state);
+  const beforeFen=fenOf(before);
   const uci=uciOf(m);
+  const moveIdx=history.length;
   state=applyMove(state,m);
-  const info=classifyMoveText(before,state);
-  history.push({move:m,uci,tag:info.tag});
-  lastEval={ label:`${uci} — ${info.label}`, tag:info.tag, sub:positionStatus(state).text };
+  const afterFen=fenOf(state);
+  const stAfter=positionStatus(state);
+
+  const quick=classifyMoveText(before,state);
+  history.push({move:m,uci,tag:quick.tag});
+  lastEval={ label:`${uci} — ${quick.label}`, tag:quick.tag, sub:stAfter.text };
   selected=null; targets=[]; hintUci=null;
   render();
+
+  if(stAfter.type==='checkmate'||stAfter.type==='stalemate') return;
+  evalFenCp(beforeFen,(beforeCp)=>{
+    evalFenCp(afterFen,(afterCp)=>{
+      const info=classifyWithCp(before,state,m,beforeCp,afterCp);
+      if(history[moveIdx]){
+        history[moveIdx].tag=info.tag;
+        lastEval={ label:`${uci} — ${info.label}`, tag:info.tag, sub:`Оценка: ${(afterCp>=0?'+':'')+(afterCp/100).toFixed(1)}` };
+        render();
+      }
+    });
+  });
 }
 
 function openPromo(moves){
@@ -859,6 +956,38 @@ function openPromo(moves){
     box.appendChild(b);
   });
   ov.classList.add('open');
+}
+
+function buildPalette(){
+  const pal=document.getElementById('palette');
+  pal.innerHTML='';
+  const palItems=[];
+  for(const col of ['w','b']) for(const tp of ['k','q','r','b','n','p']){
+    const btn=document.createElement('button');
+    btn.className='pal-btn'+(col==='b'?' dark-bg':'');
+    btn.innerHTML=pieceImgHtml(col,tp);
+    btn.onclick=()=>{
+      setupTool={color:col,type:tp,erase:false};
+      palItems.forEach(x=>x.classList.remove('active'));
+      btn.classList.add('active');
+    };
+    pal.appendChild(btn); palItems.push(btn);
+  }
+  if(palItems[5]) palItems[5].classList.add('active');
+  window._palItems=palItems;
+}
+
+function initThemeSelectors(){
+  const pSel=document.getElementById('pieceThemeSelect');
+  const bSel=document.getElementById('boardThemeSelect');
+  Object.entries(THEME_MANIFEST.pieces).forEach(([k,v])=>{
+    const o=document.createElement('option'); o.value=k; o.textContent=v.name; if(k===currentPieceTheme) o.selected=true; pSel.appendChild(o);
+  });
+  Object.entries(THEME_MANIFEST.boards).forEach(([k,v])=>{
+    const o=document.createElement('option'); o.value=k; o.textContent=v.name; if(k===currentBoardTheme) o.selected=true; bSel.appendChild(o);
+  });
+  pSel.onchange=()=>{ currentPieceTheme=pSel.value; buildPalette(); render(); };
+  bSel.onchange=()=>{ currentBoardTheme=bSel.value; render(); };
 }
 
 function openApp(openSetup){
