@@ -107,8 +107,6 @@
       overflow: hidden;
       box-shadow: 0 8px 24px rgba(0,0,0,0.45);
       user-select: none;
-      background-size: cover;
-      background-position: center;
     }
     .board {
       display: grid;
@@ -128,8 +126,77 @@
     .sq.dark.solid { background: var(--sq-dark); }
     .sq.last.light { background: rgba(245, 246, 130, 0.72); }
     .sq.last.dark { background: rgba(185, 202, 67, 0.72); }
-    .sq.sel { box-shadow: inset 0 0 0 3px rgba(255, 255, 0, 0.9); }
-    .sq.check { background: radial-gradient(circle, rgba(255,77,77,0.95) 0%, rgba(198,40,40,0.75) 70%, transparent 100%); }
+
+    /* Полупрозрачная подсветка клеток хода цветом оценки */
+    .eval-tint {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.42;
+      transition: background-color 180ms ease;
+    }
+    .tint-book { background: #a88764; }
+    .tint-brilliant { background: #1baca6; }
+    .tint-great { background: #2ecc71; }
+    .tint-best { background: #96bc4b; }
+    .tint-good { background: #5c8d3b; }
+    .tint-inaccuracy { background: #f0c15c; }
+    .tint-mistake { background: #e67e22; }
+    .tint-blunder { background: #ca3431; }
+    .tint-mate { background: #8e44ad; }
+    .tint-draw { background: #7f8c8d; }
+
+    .sq.sel { box-shadow: inset 0 0 0 3px rgba(255, 255, 0, 0.92); }
+
+    /* Анимации шаха, мата и пата */
+    @keyframes checkPulse {
+      0%, 100% { box-shadow: inset 0 0 0 0 rgba(255, 59, 48, 0.0); background-color: rgba(255, 59, 48, 0.35); }
+      50% { box-shadow: inset 0 0 22px 6px rgba(255, 59, 48, 0.95); background-color: rgba(220, 38, 38, 0.78); }
+    }
+    @keyframes mateShake {
+      0%, 100% { transform: translate3d(0,0,0); box-shadow: inset 0 0 26px 8px rgba(168, 85, 247, 0.95); }
+      20% { transform: translate3d(-4px, 0, 0); }
+      40% { transform: translate3d(4px, 0, 0); }
+      60% { transform: translate3d(-3px, 0, 0); }
+      80% { transform: translate3d(3px, 0, 0); }
+    }
+    @keyframes stalemateWave {
+      0%, 100% { box-shadow: inset 0 0 0 2px rgba(148, 163, 184, 0.45); background-color: rgba(100, 116, 139, 0.25); }
+      50% { box-shadow: inset 0 0 18px 5px rgba(203, 213, 225, 0.85); background-color: rgba(148, 163, 184, 0.55); }
+    }
+    .sq.check { animation: checkPulse 0.95s ease-in-out infinite; }
+    .sq.checkmate { animation: mateShake 0.65s ease-in-out 2, checkPulse 1.2s ease-in-out infinite; }
+    .sq.stalemate { animation: stalemateWave 1.6s ease-in-out infinite; }
+
+    .board-banner-anim {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.08) 70%);
+    }
+    .board-banner-anim.show { display: flex; }
+    .board-banner-pill {
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+      animation: popBadge 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+    }
+    @keyframes popBadge {
+      0% { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pill-check { background: rgba(220, 38, 38, 0.92); }
+    .pill-mate { background: rgba(142, 68, 173, 0.95); }
+    .pill-draw { background: rgba(100, 116, 139, 0.95); }
 
     .coord {
       position: absolute;
@@ -138,6 +205,7 @@
       pointer-events: none;
       line-height: 1;
       text-shadow: 0 1px 1px rgba(0,0,0,0.35);
+      z-index: 3;
     }
     .coord.r { top: 2px; left: 3px; }
     .coord.f { bottom: 2px; right: 3px; }
@@ -145,12 +213,14 @@
     .sq.dark .coord { color: var(--sq-light); }
 
     .piece-img {
-      width: 90%;
-      height: 90%;
+      position: absolute;
+      width: 88%;
+      height: 88%;
       object-fit: contain;
       pointer-events: none;
       z-index: 2;
-      filter: drop-shadow(0 2px 1.5px rgba(0,0,0,0.35));
+      will-change: transform;
+      transform: translate3d(0,0,0);
     }
 
     .dot-move {
@@ -160,7 +230,7 @@
       border-radius: 50%;
       background: rgba(0,0,0,0.22);
       pointer-events: none;
-      z-index: 3;
+      z-index: 4;
     }
     .ring-move {
       position: absolute;
@@ -169,7 +239,7 @@
       border-radius: 50%;
       border: 5px solid rgba(0,0,0,0.22);
       pointer-events: none;
-      z-index: 3;
+      z-index: 4;
     }
 
     .arrow-layer {
@@ -178,7 +248,7 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 4;
+      z-index: 5;
     }
 
     .panel {
@@ -202,7 +272,6 @@
       cursor: pointer;
     }
     .btn:hover { background: #4a4742; }
-    .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-hint { background: #2e4e4e; border-color: #467878; color: #eaffff; }
@@ -210,25 +279,29 @@
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 
-    .theme-box {
+    .theory-bar {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-    .theme-field { display: flex; flex-direction: column; gap: 3px; }
-    .theme-label { font-size: 10px; color: var(--text-muted); font-weight: 700; }
-    select.theme-select {
-      background: var(--bg-panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px;
+      padding: 8px 10px;
       font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
+    .theory-title { font-weight: 800; color: #d8c3a5; }
+    .theory-moves { display: flex; flex-wrap: wrap; gap: 5px; }
+    .theory-chip {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .theory-chip:hover { border-color: #a88764; background: var(--bg-hover); }
 
     .eval-card {
       background: var(--bg-card);
@@ -246,25 +319,29 @@
       font-size: 13px;
       font-weight: 800;
     }
-    .eval-tag {
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--bg-hover);
-      color: #fff;
-    }
     .eval-sub { font-size: 12px; color: var(--text-muted); line-height: 1.35; }
-    .mate-banner {
-      display: none;
-      background: #4b2323;
-      border: 1px solid #ca3431;
-      color: #ffe6e6;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 13px;
+
+    .tag-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
       font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin-left: 3px;
+      line-height: 1.3;
     }
-    .mate-banner.show { display: block; }
+    .tag-book { background: #a88764; color: #1b1612; }
+    .tag-brilliant { background: #1baca6; color: #ffffff; }
+    .tag-great { background: #2ecc71; color: #0e2416; }
+    .tag-best { background: #96bc4b; color: #142107; }
+    .tag-good { background: #5c8d3b; color: #ffffff; }
+    .tag-inaccuracy { background: #f0c15c; color: #241a03; }
+    .tag-mistake { background: #e67e22; color: #ffffff; }
+    .tag-blunder { background: #ca3431; color: #ffffff; }
+    .tag-mate { background: #8e44ad; color: #ffffff; }
+    .tag-draw { background: #7f8c8d; color: #ffffff; }
 
     .setup-box {
       display: none;
@@ -276,11 +353,7 @@
       padding: 10px;
     }
     .setup-box.open { display: flex; }
-    .palette {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 4px;
-    }
+    .palette { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
     .pal-btn {
       aspect-ratio: 1 / 1;
       background: var(--sq-light);
@@ -291,6 +364,7 @@
       align-items: center;
       justify-content: center;
       padding: 2px;
+      position: relative;
     }
     .pal-btn.dark-bg { background: var(--sq-dark); }
     .pal-btn.active { border-color: #ffd54f; box-shadow: 0 0 0 2px rgba(255,213,79,0.35); }
@@ -340,63 +414,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      position: relative;
     }
-  
-    .piece-img {
-      position: absolute;
-      width: 88%;
-      height: 88%;
-      object-fit: contain;
-      pointer-events: none;
-      z-index: 2;
-      will-change: transform;
-      transform: translate3d(0,0,0);
-    }
-    .tag-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 5px;
-      margin-left: 3px;
-      line-height: 1.3;
-    }
-    .tag-book { background: #a88764; color: #1b1612; }
-    .tag-brilliant { background: #1baca6; color: #ffffff; }
-    .tag-great { background: #2ecc71; color: #0e2416; }
-    .tag-best { background: #96bc4b; color: #142107; }
-    .tag-good { background: #5c8d3b; color: #ffffff; }
-    .tag-inaccuracy { background: #f0c15c; color: #241a03; }
-    .tag-mistake { background: #e67e22; color: #ffffff; }
-    .tag-blunder { background: #ca3431; color: #ffffff; }
-    .tag-mate { background: #8e44ad; color: #ffffff; }
-    .tag-draw { background: #7f8c8d; color: #ffffff; }
-    .theory-bar {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .theory-title { font-weight: 800; color: #d8c3a5; }
-    .theory-moves { display: flex; flex-wrap: wrap; gap: 5px; }
-    .theory-chip {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 3px 7px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      color: var(--text);
-    }
-    .theory-chip:hover { border-color: #a88764; background: var(--bg-hover); }
-</style>
+  </style>
 </head>
 <body>
 
@@ -406,13 +426,13 @@
 
     <div class="mode-card">
       <div class="mode-name">1. Игра с самим собой</div>
-      <div class="mode-desc">Без авто-ходов бота, мгновенные ходы, подсказка и детектор мата в 1–3 хода.</div>
+      <div class="mode-desc">Без авто-ходов бота, мгновенные ходы, надёжная подсказка и анимации шаха, мата и пата.</div>
       <button class="btn btn-primary" id="enterSelfPlayBtn">Войти в игру</button>
     </div>
 
     <div class="mode-card">
       <div class="mode-name">2. Свободная расстановка</div>
-      <div class="mode-desc">Расстановка как в Chess.com + оценка ходов, шах, мат и пат.</div>
+      <div class="mode-desc">Расстановка как в Chess.com + цветная оценка ходов и подсветка клеток.</div>
       <button class="btn" id="enterSetupBtn">Открыть расстановку</button>
     </div>
   </div>
@@ -430,11 +450,12 @@
         </div>
       </div>
 
-      <div class="mate-banner" id="mateBanner"></div>
-
       <div class="board-wrap" id="boardWrap">
         <div class="board" id="board"></div>
         <svg class="arrow-layer" id="arrowLayer" viewBox="0 0 800 800"></svg>
+        <div class="board-banner-anim" id="statusAnim">
+          <div class="board-banner-pill" id="statusAnimPill"></div>
+        </div>
         <div class="promo-overlay" id="promoOverlay">
           <div class="promo-box" id="promoBox"></div>
         </div>
@@ -455,7 +476,7 @@
       <div class="eval-card" id="evalCard">
         <div class="eval-top">
           <span id="evalTitle">Оценка позиции</span>
-          <span class="eval-tag" id="evalTag">0.0</span>
+          <span class="tag-badge tag-good" id="evalTag">0.0</span>
         </div>
         <div class="eval-sub" id="evalSub">Готово к игре</div>
       </div>
@@ -505,256 +526,53 @@ const NEO_PIECES = {
   bn: "https://assets-themes.chess.com/image/ejgfv/150/bn.png",
   bp: "https://assets-themes.chess.com/image/ejgfv/150/bp.png"
 };
-
-function pieceUrl(color, type) {
-  return NEO_PIECES[color + type] || NEO_PIECES.wp;
-}
+function pieceUrl(color, type) { return NEO_PIECES[color + type] || NEO_PIECES.wp; }
 function pieceImgHtml(color, type) {
   return `<img src="${pieceUrl(color, type)}" alt="${color}${type}" class="piece-img" decoding="async" loading="eager" referrerpolicy="no-referrer" />`;
 }
 
-// Расширенная книга дебютов / теоретических ходов (ключ = последовательность UCI через пробел)
 const THEORY_BOOK = {
-  "": {
-    name: "Стартовая позиция",
-    moves: [
-      { uci: "e2e4", san: "e4", desc: "Королевская пешка" },
-      { uci: "d2d4", san: "d4", desc: "Ферзевый гамбит / закрытые" },
-      { uci: "g1f3", san: "Nf3", desc: "Рети / гибкий дебют" },
-      { uci: "c2c4", san: "c4", desc: "Английское начало" }
-    ]
-  },
-  "e2e4": {
-    name: "После 1.e4",
-    moves: [
-      { uci: "e7e5", san: "e5", desc: "Открытый дебют" },
-      { uci: "c7c5", san: "c5", desc: "Сицилианская защита" },
-      { uci: "e7e6", san: "e6", desc: "Французская защита" },
-      { uci: "c7c6", san: "c6", desc: "Защита Каро-Канн" },
-      { uci: "d7d5", san: "d5", desc: "Скандинавская защита" },
-      { uci: "g8f6", san: "Nf6", desc: "Защита Алехина" },
-      { uci: "d7d6", san: "d6", desc: "Защита Пирца-Уфимцева" }
-    ]
-  },
-  "e2e4 e7e5": {
-    name: "Открытый дебют (1.e4 e5)",
-    moves: [
-      { uci: "g1f3", san: "Nf3", desc: "Развитие коня / атака e5" },
-      { uci: "f1c4", san: "Bc4", desc: "Итальянский стиль" },
-      { uci: "f2f4", san: "f4", desc: "Королевский гамбит" },
-      { uci: "b1c3", san: "Nc3", desc: "Венская партия" }
-    ]
-  },
-  "e2e4 e7e5 g1f3": {
-    name: "После 2.Nf3",
-    moves: [
-      { uci: "b8c6", san: "Nc6", desc: "Защита коня" },
-      { uci: "g8f6", san: "Nf6", desc: "Русская партия (Петрова)" },
-      { uci: "d7d6", san: "d6", desc: "Защита Филидора" }
-    ]
-  },
-  "e2e4 e7e5 g1f3 b8c6": {
-    name: "Испанская / Итальянская / Шотландская",
-    moves: [
-      { uci: "f1b5", san: "Bb5", desc: "Испанская партия (Руи Лопес)" },
-      { uci: "f1c4", san: "Bc4", desc: "Итальянская партия" },
-      { uci: "d2d4", san: "d4", desc: "Шотландская партия" },
-      { uci: "b1c3", san: "Nc3", desc: "Партия трёх/четырёх коней" }
-    ]
-  },
-  "e2e4 e7e5 g1f3 b8c6 f1b5": {
-    name: "Испанская партия (3.Bb5)",
-    moves: [
-      { uci: "a7a6", san: "a6", desc: "Морфи" },
-      { uci: "g8f6", san: "Nf6", desc: "Берлинская защита" },
-      { uci: "f8c5", san: "Bc5", desc: "Классическая защита" }
-    ]
-  },
-  "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6": {
-    name: "Испанская: Морфи",
-    moves: [
-      { uci: "b5a4", san: "Ba4", desc: "Главное продолжение" },
-      { uci: "f1c4", san: "Bc4", desc: "Разменный / отход на c4" }
-    ]
-  },
-  "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6": {
-    name: "Испанская: 4...Nf6",
-    moves: [
-      { uci: "e1g1", san: "O-O", desc: "Рокировка" },
-      { uci: "d2d4", san: "d4", desc: "Атака в центре" }
-    ]
-  },
-  "e2e4 e7e5 g1f3 b8c6 f1c4": {
-    name: "Итальянская партия (3.Bc4)",
-    moves: [
-      { uci: "f8c5", san: "Bc5", desc: "Тихая игра / Эванс" },
-      { uci: "g8f6", san: "Nf6", desc: "Защита двух коней" }
-    ]
-  },
-  "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5": {
-    name: "Итальянская: 3...Bc5",
-    moves: [
-      { uci: "c2c3", san: "c3", desc: "План d4" },
-      { uci: "b2b4", san: "b4", desc: "Гамбит Эванса" },
-      { uci: "d2d3", san: "d3", desc: "Тихая итальянская" }
-    ]
-  },
-  "e2e4 e7e5 g1f3 b8c6 d2d4": {
-    name: "Шотландская партия (3.d4)",
-    moves: [
-      { uci: "e5d4", san: "exd4", desc: "Взятие в центре" },
-      { uci: "f8c5", san: "Bc5", desc: "Шотландский гамбит" }
-    ]
-  },
-  "e2e4 e7e5 g1f3 g8f6": {
-    name: "Русская партия (Петрова)",
-    moves: [
-      { uci: "f3e5", san: "Nxe5", desc: "Взятие пешки" },
-      { uci: "d2d4", san: "d4", desc: "Контратака" }
-    ]
-  },
-  "e2e4 e7e5 f2f4": {
-    name: "Королевский гамбит",
-    moves: [
-      { uci: "e5f4", san: "exf4", desc: "Принятый королевский гамбит" },
-      { uci: "f8c5", san: "Bc5", desc: "Классический отказ" }
-    ]
-  },
-  "e2e4 c7c5": {
-    name: "Сицилианская защита",
-    moves: [
-      { uci: "g1f3", san: "Nf3", desc: "Открытая сицилианская" },
-      { uci: "b1c3", san: "Nc3", desc: "Закрытая сицилианская" },
-      { uci: "c2c3", san: "c3", desc: "Алапин" },
-      { uci: "f2f4", san: "f4", desc: "Гран-При / Мак-Доннелл" }
-    ]
-  },
-  "e2e4 c7c5 g1f3": {
-    name: "Сицилианская: выбор чёрных",
-    moves: [
-      { uci: "d7d6", san: "d6", desc: "Найдорф / Дракон / Классика" },
-      { uci: "b8c6", san: "Nc6", desc: "Классическая / Схевенинген" },
-      { uci: "e7e6", san: "e6", desc: "Тайманов / Кан / Схевенинген" }
-    ]
-  },
-  "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3": {
-    name: "Открытая сицилианская (5...Nf6)",
-    moves: [
-      { uci: "a7a6", san: "a6", desc: "Сицилианская Найдорфа" },
-      { uci: "g7g6", san: "g6", desc: "Дракон" },
-      { uci: "e7e6", san: "e6", desc: "Схевенинген" }
-    ]
-  },
-  "e2e4 e7e6": {
-    name: "Французская защита",
-    moves: [
-      { uci: "d2d4", san: "d4", desc: "Классический центр" },
-      { uci: "e4e5", san: "e5", desc: "Система продвижения" }
-    ]
-  },
-  "e2e4 e7e6 d2d4 d7d5": {
-    name: "Французская: 2...d5",
-    moves: [
-      { uci: "b1c3", san: "Nc3", desc: "Система Морфи / Винавер" },
-      { uci: "e4e5", san: "e5", desc: "Продвижение" },
-      { uci: "e4d5", san: "exd5", desc: "Разменная" }
-    ]
-  },
-  "e2e4 c7c6": {
-    name: "Защита Каро-Канн",
-    moves: [
-      { uci: "d2d4", san: "d4", desc: "Классический центр" },
-      { uci: "b1c3", san: "Nc3", desc: "Система двух коней" }
-    ]
-  },
-  "e2e4 c7c6 d2d4 d7d5": {
-    name: "Каро-Канн: 2...d5",
-    moves: [
-      { uci: "b1c3", san: "Nc3", desc: "Классическая" },
-      { uci: "e4e5", san: "e5", desc: "Коротков / Продвижение" },
-      { uci: "e4d5", san: "exd5", desc: "Разменная" }
-    ]
-  },
-  "e2e4 d7d5": {
-    name: "Скандинавская защита",
-    moves: [
-      { uci: "e4d5", san: "exd5", desc: "Взятие пешки" }
-    ]
-  },
-  "e2e4 g8f6": {
-    name: "Защита Алехина",
-    moves: [
-      { uci: "e4e5", san: "e5", desc: "Преследование коня" }
-    ]
-  },
-  "e2e4 d7d6": {
-    name: "Защита Пирца-Уфимцева",
-    moves: [
-      { uci: "d2d4", san: "d4", desc: "Классический центр" }
-    ]
-  },
-  "d2d4": {
-    name: "Закрытые дебюты после 1.d4",
-    moves: [
-      { uci: "d7d5", san: "d5", desc: "Ферзевый гамбит / Славянская" },
-      { uci: "g8f6", san: "Nf6", desc: "Индийские защиты" },
-      { uci: "f7f5", san: "f5", desc: "Голландская защита" }
-    ]
-  },
-  "d2d4 d7d5": {
-    name: "После 1...d5",
-    moves: [
-      { uci: "c2c4", san: "c4", desc: "Ферзевый гамбит" },
-      { uci: "g1f3", san: "Nf3", desc: "Колонков / Лондон" },
-      { uci: "c1f4", san: "Bf4", desc: "Лондонская система" }
-    ]
-  },
-  "d2d4 d7d5 c2c4": {
-    name: "Ферзевый гамбит (2.c4)",
-    moves: [
-      { uci: "e7e6", san: "e6", desc: "Отказанный ферзевый гамбит" },
-      { uci: "c7c6", san: "c6", desc: "Славянская защита" },
-      { uci: "d5c4", san: "dxc4", desc: "Принятый ферзевый гамбит" }
-    ]
-  },
-  "d2d4 g8f6": {
-    name: "Индийские защиты",
-    moves: [
-      { uci: "c2c4", san: "c4", desc: "Староиндийская / Немцовича / Грюнфельда" },
-      { uci: "c1f4", san: "Bf4", desc: "Лондонская система" },
-      { uci: "g1f3", san: "Nf3", desc: "Гибкое развитие" }
-    ]
-  },
-  "d2d4 g8f6 c2c4 g7g6": {
-    name: "Староиндийская / Грюнфельда",
-    moves: [
-      { uci: "b1c3", san: "Nc3", desc: "Классическая система" },
-      { uci: "g1f3", san: "Nf3", desc: "Фланкетто / Классика" }
-    ]
-  },
-  "d2d4 g8f6 c2c4 g7g6 b1c3 d7d5": {
-    name: "Защита Грюнфельда",
-    moves: [
-      { uci: "c4d5", san: "cxd5", desc: "Разменный вариант" },
-      { uci: "g1f3", san: "Nf3", desc: "Закрытый вариант" }
-    ]
-  },
-  "g1f3": {
-    name: "Дебют Рети",
-    moves: [
-      { uci: "d7d5", san: "d5", desc: "Классический ответ" },
-      { uci: "g8f6", san: "Nf6", desc: "Симметричный ответ" },
-      { uci: "c7c5", san: "c5", desc: "Английский перехват" }
-    ]
-  },
-  "c2c4": {
-    name: "Английское начало",
-    moves: [
-      { uci: "e7e5", san: "e5", desc: "Обращённый сицилианский" },
-      { uci: "g8f6", san: "Nf6", desc: "Английская защита" },
-      { uci: "c7c5", san: "c5", desc: "Симметричный вариант" }
-    ]
-  }
+  "": { name: "Стартовая позиция", moves: [
+    { uci: "e2e4", san: "e4", desc: "Королевская пешка" },
+    { uci: "d2d4", san: "d4", desc: "Ферзевый гамбит / закрытые" },
+    { uci: "g1f3", san: "Nf3", desc: "Рети / гибкий дебют" },
+    { uci: "c2c4", san: "c4", desc: "Английское начало" }
+  ]},
+  "e2e4": { name: "После 1.e4", moves: [
+    { uci: "e7e5", san: "e5", desc: "Открытый дебют" },
+    { uci: "c7c5", san: "c5", desc: "Сицилианская защита" },
+    { uci: "e7e6", san: "e6", desc: "Французская защита" },
+    { uci: "c7c6", san: "c6", desc: "Защита Каро-Канн" },
+    { uci: "d7d5", san: "d5", desc: "Скандинавская защита" },
+    { uci: "g8f6", san: "Nf6", desc: "Защита Алехина" },
+    { uci: "d7d6", san: "d6", desc: "Защита Пирца-Уфимцева" }
+  ]},
+  "e2e4 e7e5": { name: "Открытый дебют", moves: [
+    { uci: "g1f3", san: "Nf3", desc: "Развитие коня" },
+    { uci: "f1c4", san: "Bc4", desc: "Итальянский стиль" },
+    { uci: "f2f4", san: "f4", desc: "Королевский гамбит" },
+    { uci: "b1c3", san: "Nc3", desc: "Венская партия" }
+  ]},
+  "e2e4 e7e5 g1f3 b8c6": { name: "Испанская / Итальянская / Шотландская", moves: [
+    { uci: "f1b5", san: "Bb5", desc: "Испанская партия" },
+    { uci: "f1c4", san: "Bc4", desc: "Итальянская партия" },
+    { uci: "d2d4", san: "d4", desc: "Шотландская партия" }
+  ]},
+  "e2e4 c7c5": { name: "Сицилианская защита", moves: [
+    { uci: "g1f3", san: "Nf3", desc: "Открытая сицилианская" },
+    { uci: "b1c3", san: "Nc3", desc: "Закрытая сицилианская" },
+    { uci: "c2c3", san: "c3", desc: "Алапин" }
+  ]},
+  "d2d4": { name: "Закрытые дебюты", moves: [
+    { uci: "d7d5", san: "d5", desc: "Ферзевый гамбит" },
+    { uci: "g8f6", san: "Nf6", desc: "Индийские защиты" },
+    { uci: "f7f5", san: "f5", desc: "Голландская защита" }
+  ]},
+  "d2d4 d7d5 c2c4": { name: "Ферзевый гамбит", moves: [
+    { uci: "e7e6", san: "e6", desc: "Отказанный" },
+    { uci: "c7c6", san: "c6", desc: "Славянская защита" },
+    { uci: "d5c4", san: "dxc4", desc: "Принятый" }
+  ]}
 };
 
 const FILES = 'abcdefgh';
@@ -866,24 +684,107 @@ function fenOf(s){
   return `${f} ${s.turn} - - 0 1`;
 }
 
-let sf=null, sfReady=false, sfCb=null;
-function initSF(){
-  try{
-    sf=new Worker('./stockfish-19-lite-single.js#./stockfish-19-lite-single.wasm');
-    sf.onmessage=(e)=>{
-      const l=typeof e.data==='string'?e.data:'';
-      if(l==='uciok') sf.postMessage('isready');
-      else if(l==='readyok'){ sfReady=true; document.getElementById('sfDot').classList.add('on'); document.getElementById('sfLabel').textContent='SF 19'; }
-      else if(l.startsWith('bestmove ')&&sfCb){ const f=sfCb; sfCb=null; f(l.split(' ')[1]); }
-    };
-    sf.postMessage('uci');
-  }catch{}
+function quickHint(s){
+  const ms=legalMoves(s); if(!ms.length) return null;
+  const maxW=s.turn==='w'; let best=ms[0], bestV=maxW?-1e9:1e9;
+  for(const m of ms){
+    const ns=applyMove(s,m);
+    let v=materialScore(ns);
+    if(isInCheck(ns,ns.turn)&&legalMoves(ns).length===0) return uciOf(m);
+    if(m.cap) v+=(maxW?1:-1)*PIECE_VAL[m.cap.type]*0.2;
+    if(maxW?v>bestV:v<bestV){ bestV=v; best=m; }
+  }
+  return uciOf(best);
 }
 
-function getTheoryEntry(){
-  const key = history.map(h=>h.uci).join(' ');
-  return THEORY_BOOK[key] || null;
-}
+// Надёжный менеджер Stockfish с очередью и авто-сбросом зависаний
+const EngineManager = {
+  sf: null,
+  ready: false,
+  queue: [],
+  active: null,
+  watchdog: null,
+
+  init(){
+    try{
+      if(this.sf){ try{this.sf.terminate();}catch{} }
+      this.ready = false;
+      this.active = null;
+      clearTimeout(this.watchdog);
+      const w = new Worker('./stockfish-19-lite-single.js#./stockfish-19-lite-single.wasm');
+      this.sf = w;
+      w.onmessage = (e)=>{
+        const l = typeof e.data==='string'?e.data:'';
+        if(l==='uciok') w.postMessage('isready');
+        else if(l==='readyok'){
+          this.ready = true;
+          document.getElementById('sfDot').classList.add('on');
+          document.getElementById('sfLabel').textContent = 'SF 19';
+          this.pump();
+        } else if(l.startsWith('bestmove ')){
+          const best = l.split(' ')[1];
+          this.finishActive({ best, cp: this.active?this.active.lastCp:null });
+        } else if(this.active){
+          const mMate = l.match(/\bscore mate (-?\d+)/);
+          const mCp = l.match(/\bscore cp (-?\d+)/);
+          if(mMate){ const mv=parseInt(mMate[1],10); this.active.lastCp = mv>0?10000-mv*50:-10000-mv*50; }
+          else if(mCp){ this.active.lastCp = parseInt(mCp[1],10); }
+        }
+      };
+      w.onerror = ()=>{ this.ready = false; this.flushWithFallback(); };
+      w.postMessage('uci');
+    }catch{
+      this.ready = false;
+    }
+  },
+
+  finishActive(result){
+    clearTimeout(this.watchdog);
+    const cur = this.active;
+    this.active = null;
+    if(cur && !cur.done){ cur.done = true; cur.resolve(result); }
+    this.pump();
+  },
+
+  flushWithFallback(){
+    clearTimeout(this.watchdog);
+    const cur = this.active;
+    this.active = null;
+    if(cur && !cur.done){ cur.done = true; cur.resolve({ best:null, cp:null }); }
+    while(this.queue.length){
+      const item = this.queue.shift();
+      if(!item.done){ item.done = true; item.resolve({ best:null, cp:null }); }
+    }
+  },
+
+  run(fen, cmd, timeoutMs){
+    return new Promise((resolve)=>{
+      const job = { fen, cmd, timeoutMs, lastCp:null, done:false, resolve };
+      if(this.queue.length > 6) this.queue.shift();
+      this.queue.push(job);
+      this.pump();
+    });
+  },
+
+  pump(){
+    if(this.active || !this.ready || !this.sf || !this.queue.length) return;
+    const job = this.queue.shift();
+    if(job.done){ this.pump(); return; }
+    this.active = job;
+    try{
+      this.sf.postMessage('stop');
+      this.sf.postMessage('position fen ' + job.fen);
+      this.sf.postMessage(job.cmd);
+    }catch{
+      this.finishActive({ best:null, cp:null });
+      return;
+    }
+    this.watchdog = setTimeout(()=>{
+      try{ this.sf.postMessage('stop'); }catch{}
+      this.finishActive({ best:null, cp:job.lastCp });
+    }, job.timeoutMs || 260);
+  }
+};
 
 function badgeClass(tag){
   if(tag==='📖') return 'tag-book';
@@ -898,6 +799,19 @@ function badgeClass(tag){
   if(tag==='½') return 'tag-draw';
   return 'tag-good';
 }
+function tintClass(tag){
+  if(tag==='📖') return 'tint-book';
+  if(tag==='!!') return 'tint-brilliant';
+  if(tag==='!') return 'tint-great';
+  if(tag==='★') return 'tint-best';
+  if(tag==='+') return 'tint-good';
+  if(tag==='?!') return 'tint-inaccuracy';
+  if(tag==='?') return 'tint-mistake';
+  if(tag==='??') return 'tint-blunder';
+  if(tag==='#') return 'tint-mate';
+  if(tag==='½') return 'tint-draw';
+  return 'tint-good';
+}
 
 let state = startBoard();
 let history = [];
@@ -907,6 +821,12 @@ let hintUci = null;
 let setupMode = false;
 let setupTool = { color:'w', type:'p', erase:false };
 let lastEval = { label:'Оценка позиции', tag:'0.0', sub:'Готово к игре' };
+let animTimer = null;
+
+function getTheoryEntry(){
+  const key = history.map(h=>h.uci).join(' ');
+  return THEORY_BOOK[key] || null;
+}
 
 function ensureBoardPool(){
   const boardEl=document.getElementById('board');
@@ -915,6 +835,7 @@ function ensureBoardPool(){
   for(let i=0;i<64;i++){
     const sq=document.createElement('div');
     sq.className='sq';
+    const tint=document.createElement('div'); tint.className='eval-tint'; tint.style.display='none'; sq.appendChild(tint);
     const cr=document.createElement('span'); cr.className='coord r'; sq.appendChild(cr);
     const cf=document.createElement('span'); cf.className='coord f'; sq.appendChild(cf);
     const img=document.createElement('img'); img.className='piece-img'; img.decoding='async'; img.referrerPolicy='no-referrer'; img.style.display='none'; sq.appendChild(img);
@@ -934,6 +855,18 @@ function drawHintArrow(uci){
   svg.innerHTML=`<defs><marker id="arr" markerWidth="4" markerHeight="4" refX="1.6" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="rgba(27,172,166,0.95)"/></marker></defs><line x1="${sx}" y1="${sy}" x2="${tx}" y2="${ty}" stroke="rgba(27,172,166,0.95)" stroke-width="9" stroke-linecap="round" marker-end="url(#arr)"/>`;
 }
 
+function triggerStatusAnim(type, text){
+  const wrap=document.getElementById('statusAnim');
+  const pill=document.getElementById('statusAnimPill');
+  clearTimeout(animTimer);
+  pill.className='board-banner-pill '+(type==='checkmate'?'pill-mate':type==='stalemate'?'pill-draw':'pill-check');
+  pill.textContent=text;
+  wrap.classList.remove('show');
+  void wrap.offsetWidth;
+  wrap.classList.add('show');
+  animTimer=setTimeout(()=>wrap.classList.remove('show'), type==='check'?1100:2400);
+}
+
 let rafId=null;
 function requestRender(){
   if(rafId) return;
@@ -943,9 +876,11 @@ function requestRender(){
 function renderNow(){
   ensureBoardPool();
   const boardEl=document.getElementById('board');
-  const last=history.length?history[history.length-1].move:null;
+  const lastEntry=history.length?history[history.length-1]:null;
+  const last=lastEntry?lastEntry.move:null;
+  const lastTint=lastEntry?tintClass(lastEntry.tag):'tint-good';
   const st=positionStatus(state);
-  const chk=(st.type==='check'||st.type==='checkmate')?findKing(state,state.turn):null;
+  const kingPos=(st.type==='check'||st.type==='checkmate')?findKing(state,state.turn):null;
   const targetMap=new Map();
   if(!setupMode) for(const m of targets) targetMap.set(m.tr*8+m.tc,m);
 
@@ -954,14 +889,24 @@ function renderNow(){
     const r=flipped?7-dr:dr, c=flipped?7-dc:dc;
     const isLight=(r+c)%2===0;
     const sq=boardEl.children[idx++];
+    const isLastSq=!setupMode&&last&&((last.fr===r&&last.fc===c)||(last.tr===r&&last.tc===c));
     let cls='sq '+(isLight?'light':'dark')+' solid';
-    if(!setupMode&&last&&((last.fr===r&&last.fc===c)||(last.tr===r&&last.tc===c))) cls+=' last';
+    if(isLastSq) cls+=' last';
     if(selected&&selected.r===r&&selected.c===c) cls+=' sel';
-    if(chk&&chk.r===r&&chk.c===c) cls+=' check';
+    if(kingPos&&kingPos.r===r&&kingPos.c===c) cls+=(st.type==='checkmate'?' checkmate':' check');
+    if(!kingPos&&st.type==='stalemate') cls+=' stalemate';
     if(sq.className!==cls) sq.className=cls;
     sq.onclick=()=>onSqClick(r,c);
 
-    const cr=sq.children[0], cf=sq.children[1], img=sq.children[2], mk=sq.children[3];
+    const tint=sq.children[0], cr=sq.children[1], cf=sq.children[2], img=sq.children[3], mk=sq.children[4];
+    if(isLastSq){
+      const tCls='eval-tint '+lastTint;
+      if(tint.className!==tCls) tint.className=tCls;
+      if(tint.style.display!=='block') tint.style.display='block';
+    } else if(tint.style.display!=='none'){
+      tint.style.display='none';
+    }
+
     const rTxt=dc===0?String(8-r):'';
     const fTxt=dr===7?String(FILES[c]):'';
     if(cr.textContent!==rTxt) cr.textContent=rTxt;
@@ -997,11 +942,7 @@ function renderNow(){
     tTitle.textContent=`Теория: ${entry.name}`;
     tMoves.innerHTML=entry.moves.map(mv=>`<button class="theory-chip" data-uci="${mv.uci}" title="${mv.desc}">${mv.san}</button>`).join('');
     tMoves.querySelectorAll('.theory-chip').forEach(btn=>{
-      btn.onclick=()=>{
-        const u=btn.dataset.uci;
-        const m=legalMoves(state).find(x=>uciOf(x)===u);
-        if(m) doMove(m);
-      };
+      btn.onclick=()=>{ const m=legalMoves(state).find(x=>uciOf(x)===btn.dataset.uci); if(m) doMove(m); };
     });
   } else {
     tTitle.textContent='Теория: вне книги (свободная игра)';
@@ -1039,24 +980,6 @@ function classifyWithCp(beforeState, afterState, move, beforeCp, afterCpFromMove
   return { label:'Зевок', tag:'??' };
 }
 
-function evalFenCp(fen, fallbackCp, cb){
-  if(!sfReady||!sf){ cb(fallbackCp); return; }
-  let done=false;
-  const tm=setTimeout(()=>{ if(done) return; done=true; try{sf.postMessage('stop');}catch{} cb(fallbackCp); },140);
-  const prev=sf.onmessage;
-  let lastCp=null;
-  sf.onmessage=(e)=>{
-    const l=typeof e.data==='string'?e.data:'';
-    const mMate=l.match(/\bscore mate (-?\d+)/);
-    const mCp=l.match(/\bscore cp (-?\d+)/);
-    if(mMate){ const mv=parseInt(mMate[1],10); lastCp=mv>0?10000-mv*50:-10000-mv*50; }
-    else if(mCp){ lastCp=parseInt(mCp[1],10); }
-    if(l.startsWith('bestmove ')&&!done){ done=true; clearTimeout(tm); sf.onmessage=prev; cb(lastCp!==null?lastCp:fallbackCp); }
-  };
-  sf.postMessage('position fen '+fen);
-  sf.postMessage('go depth 7');
-}
-
 function doMove(m){
   const before=cloneState(state);
   const prevKey=history.map(h=>h.uci).join(' ');
@@ -1077,18 +1000,26 @@ function doMove(m){
   selected=null; targets=[]; hintUci=null;
   render();
 
+  if(stAfter.type==='checkmate') triggerStatusAnim('checkmate', stAfter.text.toUpperCase());
+  else if(stAfter.type==='stalemate') triggerStatusAnim('stalemate', 'ПАТ');
+  else if(stAfter.type==='check') triggerStatusAnim('check', 'ШАХ');
+
   if(stAfter.type==='checkmate'||stAfter.type==='stalemate') return;
-  const fallbackBefore=(materialScore(before))*(before.turn==='w'?1:-1);
-  const fallbackAfter=(materialScore(state))*(state.turn==='w'?1:-1);
-  evalFenCp(beforeFen,fallbackBefore,(beforeCp)=>{
-    evalFenCp(afterFen,fallbackAfter,(afterCp)=>{
-      const info=classifyWithCp(before,state,m,beforeCp,afterCp,isBook);
-      if(history[moveIdx]){
-        history[moveIdx].tag=info.tag;
-        lastEval={ label:`${uci} — ${info.label}`, tag:info.tag, sub:`Оценка: ${(afterCp>=0?'+':'')+(afterCp/100).toFixed(1)}` };
-        render();
-      }
-    });
+  const fallbackBefore=materialScore(before)*(before.turn==='w'?1:-1);
+  const fallbackAfter=materialScore(state)*(state.turn==='w'?1:-1);
+
+  Promise.all([
+    EngineManager.run(beforeFen, 'go depth 6', 180),
+    EngineManager.run(afterFen, 'go depth 6', 180)
+  ]).then(([r1, r2])=>{
+    const beforeCp = (r1 && r1.cp!==null) ? r1.cp : fallbackBefore;
+    const afterCp = (r2 && r2.cp!==null) ? r2.cp : fallbackAfter;
+    const info = classifyWithCp(before, state, m, beforeCp, afterCp, isBook);
+    if(history[moveIdx]){
+      history[moveIdx].tag = info.tag;
+      lastEval = { label:`${uci} — ${info.label}`, tag:info.tag, sub:`Оценка: ${(afterCp>=0?'+':'')+(afterCp/100).toFixed(1)}` };
+      render();
+    }
   });
 }
 
@@ -1167,17 +1098,23 @@ document.getElementById('flipBtn').onclick=()=>{ flipped=!flipped; render(); };
 
 document.getElementById('hintBtn').onclick=()=>{
   const entry=getTheoryEntry();
-  if(entry&&entry.moves.length){ hintUci=entry.moves[0].uci; render(); }
-  if(sfReady&&sf&&!sfCb){
-    const t=setTimeout(()=>{ sfCb=null; try{sf.postMessage('stop');}catch{} },80);
-    sfCb=(best)=>{ clearTimeout(t); if(best&&best!=='(none)'){ hintUci=best; render(); } };
-    sf.postMessage('position fen '+fenOf(state));
-    sf.postMessage('go movetime 30');
+  hintUci = (entry && entry.moves.length) ? entry.moves[0].uci : quickHint(state);
+  render();
+
+  if(!EngineManager.ready){
+    EngineManager.init();
+    return;
   }
+  EngineManager.run(fenOf(state), 'go movetime 60', 260).then((res)=>{
+    if(res && res.best && res.best !== '(none)'){
+      hintUci = res.best;
+      render();
+    }
+  });
 };
 
 buildPalette();
-initSF();
+EngineManager.init();
 render();
 </script>
 </body>
