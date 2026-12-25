@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chess.com Analysis & Self-Play (Stockfish 19)</title>
+  <title>Chess Mini App</title>
   <style>
     :root {
       --bg-main: #312e2b;
@@ -15,20 +15,10 @@
       --text-muted: #989795;
       --sq-light: #ebecd0;
       --sq-dark: #739552;
-      --sq-highlight-light: #f5f682;
-      --sq-highlight-dark: #b9ca43;
+      --sq-last-light: #f5f682;
+      --sq-last-dark: #b9ca43;
       --accent: #81b64c;
       --accent-hover: #96bc4b;
-
-      --c-brilliant: #1baca6;
-      --c-great: #5c8bb0;
-      --c-best: #96bc4b;
-      --c-excellent: #96bc4b;
-      --c-good: #96af8b;
-      --c-book: #a88865;
-      --c-inaccuracy: #f7c631;
-      --c-mistake: #e58f2a;
-      --c-blunder: #ca3431;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -39,98 +29,85 @@
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 16px;
+      padding: 12px;
     }
 
-    .app {
-      display: grid;
-      grid-template-columns: minmax(320px, 600px) 380px;
-      gap: 20px;
+    /* Simple Hub / Landing */
+    .hub {
       width: 100%;
-      max-width: 1040px;
-      align-items: start;
+      max-width: 420px;
+      margin: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
     }
-
-    @media (max-width: 900px) {
-      .app { grid-template-columns: 1fr; max-width: 560px; }
+    .hub-title {
+      font-size: 20px;
+      font-weight: 800;
+      text-align: center;
     }
-
-    .board-col {
+    .hub-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .mode-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
+    .mode-name { font-size: 16px; font-weight: 700; }
+    .mode-desc { font-size: 13px; color: var(--text-muted); line-height: 1.35; }
 
-    .player-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 8px;
-      background: var(--bg-panel);
-      border-radius: 6px;
-      font-size: 14px;
+    /* App */
+    .app {
+      display: none;
+      grid-template-columns: minmax(300px, 560px) 320px;
+      gap: 16px;
+      width: 100%;
+      max-width: 920px;
+      align-items: start;
+    }
+    .app.active { display: grid; }
+    @media (max-width: 860px) {
+      .app.active { grid-template-columns: 1fr; max-width: 520px; }
     }
 
-    .player-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 600;
-    }
+    .board-col { display: flex; flex-direction: column; gap: 8px; }
 
-    .avatar {
-      width: 30px;
-      height: 30px;
-      border-radius: 4px;
-      background: #403d39;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-    }
-
-    .engine-badge {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--text-muted);
-      background: var(--bg-card);
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #f7c631;
-    }
-    .status-dot.online { background: #81b64c; }
-
-    .opening-banner {
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       background: var(--bg-panel);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 12px;
-      font-size: 13px;
+      border-radius: 8px;
+      padding: 8px 10px;
     }
-
-    .opening-name { font-weight: 600; color: #f0f0f0; }
-    .opening-eco {
+    .topbar-left { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+    .engine-pill {
       font-size: 11px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 4px;
+      color: var(--text-muted);
       background: var(--bg-card);
-      color: var(--c-book);
-      border: 1px solid rgba(168, 136, 101, 0.4);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #f7c631; }
+    .dot.on { background: #81b64c; }
 
     .board-wrap {
       position: relative;
@@ -138,10 +115,9 @@
       aspect-ratio: 1 / 1;
       border-radius: 4px;
       overflow: hidden;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
       user-select: none;
     }
-
     .board {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
@@ -149,7 +125,6 @@
       width: 100%;
       height: 100%;
     }
-
     .sq {
       position: relative;
       display: flex;
@@ -157,70 +132,50 @@
       justify-content: center;
       cursor: pointer;
     }
-
     .sq.light { background: var(--sq-light); }
     .sq.dark { background: var(--sq-dark); }
-    .sq.last-move.light { background: var(--sq-highlight-light); }
-    .sq.last-move.dark { background: var(--sq-highlight-dark); }
-    .sq.selected { box-shadow: inset 0 0 0 3px rgba(255, 255, 0, 0.85); }
-    .sq.in-check { background: radial-gradient(circle, #ff4d4d 0%, #c62828 70%, transparent 100%), var(--sq-dark); }
+    .sq.last.light { background: var(--sq-last-light); }
+    .sq.last.dark { background: var(--sq-last-dark); }
+    .sq.sel { box-shadow: inset 0 0 0 3px rgba(255, 255, 0, 0.9); }
+    .sq.check { background: radial-gradient(circle, #ff4d4d 0%, #c62828 70%, transparent 100%), var(--sq-dark); }
 
     .coord {
       position: absolute;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       pointer-events: none;
       line-height: 1;
     }
-    .coord.rank { top: 3px; left: 4px; }
-    .coord.file { bottom: 3px; right: 4px; }
+    .coord.r { top: 2px; left: 3px; }
+    .coord.f { bottom: 2px; right: 3px; }
     .sq.light .coord { color: var(--sq-dark); }
     .sq.dark .coord { color: var(--sq-light); }
 
-    .piece-svg {
+    .piece-img {
       width: 88%;
       height: 88%;
       pointer-events: none;
-      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28));
       z-index: 2;
+      filter: drop-shadow(0 2px 1.5px rgba(0,0,0,0.35));
     }
 
-    .legal-dot {
+    .dot-move {
       position: absolute;
-      width: 28%;
-      height: 28%;
+      width: 26%;
+      height: 26%;
       border-radius: 50%;
-      background: rgba(0, 0, 0, 0.18);
+      background: rgba(0,0,0,0.2);
       pointer-events: none;
       z-index: 3;
     }
-    .legal-ring {
+    .ring-move {
       position: absolute;
       width: 88%;
       height: 88%;
       border-radius: 50%;
-      border: 5px solid rgba(0, 0, 0, 0.18);
+      border: 5px solid rgba(0,0,0,0.2);
       pointer-events: none;
       z-index: 3;
-    }
-
-    .move-badge {
-      position: absolute;
-      top: -2px;
-      right: -2px;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 900;
-      color: #fff;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
-      border: 2px solid #fff;
-      z-index: 5;
-      pointer-events: none;
     }
 
     .arrow-layer {
@@ -232,180 +187,86 @@
       z-index: 4;
     }
 
-    .side-panel {
+    .panel {
       background: var(--bg-panel);
-      border-radius: 8px;
-      overflow: hidden;
       border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      max-height: 760px;
-    }
-
-    .panel-header {
-      padding: 12px 16px;
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .panel-title {
-      font-size: 16px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .controls-block {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .control-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-
-    .side-selector {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 10px;
     }
 
     .btn {
       background: var(--bg-hover);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 10px;
+      border-radius: 7px;
+      padding: 9px 11px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.12s, border-color 0.12s;
     }
     .btn:hover { background: #4a4742; }
-    .btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-hover); }
-    .btn-hint {
-      background: #2f4f4f;
-      border-color: #467878;
-      color: #e6ffff;
-    }
-    .btn-hint:hover { background: #3b6363; }
+    .btn-hint { background: #2e4e4e; border-color: #467878; color: #eaffff; }
 
-    .action-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 
-    .review-card {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      background: #2b2825;
-      min-height: 92px;
-      display: flex;
+    /* Setup palette (Chess.com style) */
+    .setup-box {
+      display: none;
       flex-direction: column;
-      gap: 6px;
-    }
-    .review-top { display: flex; align-items: center; gap: 10px; }
-    .review-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 900;
-      color: #fff;
-      flex-shrink: 0;
-    }
-    .review-move-title { font-size: 15px; font-weight: 700; }
-    .review-explain { font-size: 13px; color: #d6d5d2; line-height: 1.4; }
-    .review-best { font-size: 12px; color: var(--c-best); font-weight: 600; }
-
-    .moves-wrap {
-      flex: 1;
-      overflow-y: auto;
-      padding: 8px 0;
-      min-height: 180px;
-      max-height: 300px;
-    }
-    .move-row {
-      display: grid;
-      grid-template-columns: 36px 1fr 1fr;
-      align-items: center;
-      padding: 3px 12px;
-      font-size: 13px;
-    }
-    .move-row:nth-child(even) { background: rgba(255, 255, 255, 0.03); }
-    .move-num { color: var(--text-muted); font-weight: 600; }
-    .move-cell {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 6px;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-    .move-cell:hover { background: var(--bg-hover); }
-    .move-cell.current { background: #4a4742; font-weight: 700; }
-    .mini-badge {
-      width: 17px;
-      height: 17px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      font-weight: 900;
-      color: #fff;
-      flex-shrink: 0;
-    }
-
-    .stats-grid {
-      padding: 10px 14px;
+      gap: 8px;
       background: var(--bg-card);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      font-size: 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
     }
-    .stat-item {
+    .setup-box.open { display: flex; }
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+    .pal-btn {
+      aspect-ratio: 1 / 1;
+      background: var(--sq-light);
+      border: 2px solid transparent;
+      border-radius: 5px;
+      cursor: pointer;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      background: var(--bg-panel);
-      padding: 4px 7px;
-      border-radius: 4px;
+      justify-content: center;
+      padding: 2px;
     }
-    .stat-label { display: flex; align-items: center; gap: 4px; color: #cfceca; }
-    .stat-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .pal-btn.dark-bg { background: var(--sq-dark); }
+    .pal-btn.active { border-color: #ffd54f; box-shadow: 0 0 0 2px rgba(255,213,79,0.35); }
+
+    .moves-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      max-height: 190px;
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .status-line {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
 
     .promo-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0,0,0,0.65);
       display: none;
       align-items: center;
       justify-content: center;
@@ -416,13 +277,13 @@
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 12px;
+      padding: 10px;
       display: flex;
-      gap: 8px;
+      gap: 6px;
     }
     .promo-btn {
-      width: 58px;
-      height: 58px;
+      width: 54px;
+      height: 54px;
       background: var(--sq-light);
       border: 2px solid transparent;
       border-radius: 6px;
@@ -431,26 +292,40 @@
       align-items: center;
       justify-content: center;
     }
-    .promo-btn:hover { border-color: var(--accent); transform: scale(1.05); }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="board-col">
-      <div class="player-bar">
-        <div class="player-info">
-          <div class="avatar" id="topAvatar">♟</div>
-          <span id="topName">Чёрные</span>
-        </div>
-        <div class="engine-badge">
-          <span class="status-dot" id="engineDot"></span>
-          <span id="engineStatus">Загрузка Stockfish 19...</span>
-        </div>
-      </div>
 
-      <div class="opening-banner">
-        <div><div class="opening-name" id="openingName">Начальная позиция</div></div>
-        <span class="opening-eco" id="openingEco">ECO</span>
+  <!-- Simple Entry Hub -->
+  <div class="hub" id="hub">
+    <div class="hub-title">♟ Chess</div>
+    <div class="hub-sub">Выберите режим для входа</div>
+
+    <div class="mode-card">
+      <div class="mode-name">1. Игра с самим собой</div>
+      <div class="mode-desc">Простой режим без авто-ходов бота. Мгновенные ходы и кнопка «Подсказка».</div>
+      <button class="btn btn-primary" id="enterSelfPlayBtn">Войти в игру</button>
+    </div>
+
+    <div class="mode-card">
+      <div class="mode-name">2. Свободная расстановка</div>
+      <div class="mode-desc">Расставьте любые фигуры как в редакторе доски, выберите чей ход и начните партию.</div>
+      <button class="btn" id="enterSetupBtn">Открыть расстановку</button>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div class="app" id="app">
+    <div class="board-col">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="btn" id="backHubBtn" style="padding:5px 9px;">← Меню</button>
+          <span id="modeTitle">Игра с самим собой</span>
+        </div>
+        <div class="engine-pill">
+          <span class="dot" id="sfDot"></span>
+          <span id="sfLabel">SF 19</span>
+        </div>
       </div>
 
       <div class="board-wrap">
@@ -461,849 +336,338 @@
         </div>
       </div>
 
-      <div class="player-bar">
-        <div class="player-info">
-          <div class="avatar" id="bottomAvatar">♙</div>
-          <span id="bottomName">Белые</span>
-        </div>
-        <div style="font-size:12px;color:var(--text-muted);" id="turnIndicator">Ход белых</div>
+      <div class="status-line">
+        <span id="turnLabel">Ход белых</span>
+        <span id="hintLabel"></span>
       </div>
     </div>
 
-    <div class="side-panel">
-      <div class="panel-header">
-        <div class="panel-title">♟ Анализ партии</div>
-        <span style="font-size:12px;color:var(--text-muted);" id="thinkingText"></span>
-      </div>
-
-      <div class="controls-block">
-        <div class="control-label">Ориентация / Режим (бот не ходит сам)</div>
-        <div class="side-selector">
-          <button class="btn" id="sideW" data-side="w">♙ Белые</button>
-          <button class="btn" id="sideB" data-side="b">♟ Чёрные</button>
-          <button class="btn active" id="sideBoth" data-side="both">⇄ Оба</button>
-        </div>
-        <div class="action-row">
-          <button class="btn btn-primary" id="newGameBtn">Новая</button>
-          <button class="btn" id="undoBtn">Назад</button>
-          <button class="btn" id="flipBtn">Перевернуть</button>
-        </div>
+    <div class="panel">
+      <div class="row-2">
         <button class="btn btn-hint" id="hintBtn">💡 Подсказка</button>
+        <button class="btn" id="toggleSetupBtn">🧩 Расстановка</button>
       </div>
 
-      <div class="review-card" id="reviewCard">
-        <div class="review-top">
-          <div class="review-icon" style="background: var(--c-book);">📖</div>
-          <div class="review-move-title">Игра с самим собой</div>
-        </div>
-        <div class="review-explain">
-          Бот не делает ходы автоматически. Ходите за обе стороны мгновенно, а при нажатии «Подсказка» появится аккуратная стрелка лучшего хода.
-        </div>
+      <div class="row-3">
+        <button class="btn btn-primary" id="resetBtn">Сброс</button>
+        <button class="btn" id="undoBtn">Назад</button>
+        <button class="btn" id="flipBtn">Перевернуть</button>
       </div>
 
-      <div class="moves-wrap" id="movesList"></div>
-      <div class="stats-grid" id="statsGrid"></div>
+      <!-- Chess.com-like Setup Editor -->
+      <div class="setup-box" id="setupBox">
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted);">Выберите фигуру и кликайте по доске</div>
+        <div class="palette" id="palette"></div>
+        <div class="row-3">
+          <button class="btn" id="toolErase">🗑 Ластик</button>
+          <button class="btn" id="toolStart">♟ Старт</button>
+          <button class="btn" id="toolClear">⬜ Очистить</button>
+        </div>
+        <div class="row-2">
+          <button class="btn" id="turnWBtn">Ход: Белые</button>
+          <button class="btn" id="turnBBtn">Ход: Чёрные</button>
+        </div>
+        <button class="btn btn-primary" id="applySetupBtn">Играть с этой позиции</button>
+      </div>
+
+      <div class="moves-box" id="movesBox">Ходов пока нет</div>
     </div>
   </div>
 
 <script>
-// ================= SVG PIECES =================
+// Classic Chess.com / Staunton-style crisp SVG pieces (distinct from Lichess)
 const PIECE_SVG = {
-  wK: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#fff" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#fff"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0"/></g></svg>`,
-  wQ: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="#fff" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zm16.5-4.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM41 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM16 8.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM33 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0z"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z" stroke-linecap="butt"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-linecap="butt"/><path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0" fill="none"/></g></svg>`,
-  wR: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="#fff" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zm3-3v-4h21v4H12zm-1-22V9h4v2h5V9h5v2h5V9h4v5" stroke-linecap="butt"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/><path d="M11 14h23" fill="none" stroke-linejoin="miter"/></g></svg>`,
-  wB: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g fill="#fff" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke-linejoin="miter"/></g></svg>`,
-  wN: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" fill="#fff"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3" fill="#fff"/><path d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0zm5.433-9.75a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5z" fill="#000"/></g></svg>`,
-  wP: `<svg viewBox="0 0 45 45" class="piece-svg"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg>`,
-  bK: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#1b1a18" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#1b1a18"/><path d="M20 8h5" stroke-linejoin="miter"/><path d="M32 29.5s8.5-4 6.03-9.65C34.15 14 25 18 22.5 24.5l.01 2.1-.01-2.1C20 18 9.906 14 6.997 19.85c-2.497 5.65 4.853 9 4.853 9M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" stroke="#fff"/></g></svg>`,
-  bQ: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="#1b1a18" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z" stroke-linecap="butt"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-linecap="butt"/><path d="M11 38.5a35 35 1 0 0 23 0" fill="none" stroke-linecap="butt"/><path d="M11 29a35 35 1 0 1 23 0m-21.5 2.5h20m-21 3a35 35 1 0 0 22 0m-23 3a35 35 1 0 0 24 0" fill="none" stroke="#fff"/><circle cx="6" cy="12" r="2"/><circle cx="14" cy="9" r="2"/><circle cx="22.5" cy="8" r="2"/><circle cx="31" cy="9" r="2"/><circle cx="39" cy="12" r="2"/></g></svg>`,
-  bR: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="#1b1a18" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zm3.5-7l1.5-2.5h17l1.5 2.5h-20zm-.5 4v-4h21v4H12z" stroke-linecap="butt"/><path d="M14 29.5v-13h17v13H14z" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M14 16.5L11 14h23l-3 2.5H14zM11 14V9h4v2h5V9h5v2h5V9h4v5H11z" stroke-linecap="butt"/><path d="M12 35.5h21m-20-4h19m-18-2h17m-17-13h17M11 14h23" fill="none" stroke="#fff" stroke-width="1" stroke-linejoin="miter"/></g></svg>`,
-  bB: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g fill="#1b1a18" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke="#fff" stroke-linejoin="miter"/></g></svg>`,
-  bN: `<svg viewBox="0 0 45 45" class="piece-svg"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" fill="#1b1a18"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3" fill="#1b1a18"/><path d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0zm5.433-9.75a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5z" fill="#fff" stroke="#fff"/><path d="M24.55 10.4l-.45 1.45.5.15c3.15 1 5.65 2.49 7.9 6.75S35.75 29.06 35.25 39l-.05.5h2.25l.05-.5c.5-10.06-.88-16.85-3.25-21.34-2.37-4.49-5.79-6.64-9.19-7.16l-.51-.1z" fill="#fff" stroke="none"/></g></svg>`,
-  bP: `<svg viewBox="0 0 45 45" class="piece-svg"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#1b1a18" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg>`
+  wK: `<svg viewBox="0 0 45 45" class="piece-img"><g fill="none" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.6v-5M20 8.5h5"/><path d="M22.5 25s4-7 2.8-10c0 0-.9-2.2-2.8-2.2s-2.8 2.2-2.8 2.2c-1.2 3 2.8 10 2.8 10" fill="#fff"/><path d="M12 36.5c5.5 3 15.5 3 21 0v-6.5s8-4.2 5.4-9.8c-3.6-5.8-12.2-3.1-14.4 3.6V27v-3.2c-3.2-6.7-11.8-9.4-14.4-3.6-2.6 5.6 4.4 9.3 4.4 9.8v6.5z" fill="#fff"/><path d="M12 30.5c5.5-2.6 15.5-2.6 21 0M12 33.8c5.5-2.6 15.5-2.6 21 0"/></g></svg>`,
+  wQ: `<svg viewBox="0 0 45 45" class="piece-img"><g fill="#fff" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="12.5" r="2.1"/><circle cx="15.2" cy="9.5" r="2.1"/><circle cx="22.5" cy="8.2" r="2.1"/><circle cx="29.8" cy="9.5" r="2.1"/><circle cx="37.5" cy="12.5" r="2.1"/><path d="M9.5 26.5c8-1.4 18-1.4 26 0l2-11.5-6.6 10-.5-13.2-4.8 12.6-3-13.8-3 13.8-4.8-12.6-.5 13.2-6.6-10 2 11.5z"/><path d="M9.5 26.5c0 2 1.5 2 2.4 3.7.9 1.4.8 1.2.4 3.2-1.3 1-1.3 2.3-1.3 2.3 6.2 1.2 16.8 1.2 23 0 0 0 0-1.3-1.3-2.3-.4-2-.5-1.8.4-3.2.9-1.7 2.4-1.7 2.4-3.7-8-1.4-18-1.4-26 0z"/></g></svg>`,
+  wR: `<svg viewBox="0 0 45 45" class="piece-img"><g fill="#fff" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 38.5h26v-3h-26v3zm2.8-3v-3.5h20.4v3.5H12.3zm-.8-21v-4.5h3.5v2h4.5v-2h4.9v2h4.5v-2h3.5v4.5"/><path d="M33.2 14.5l-2.5 2.5H14.3l-2.5-2.5M30.7 17v12H14.3V17M30.7 29l1.3 2.5H13l1.3-2.5"/></g></svg>`,
+  wB: `<svg viewBox="0 0 45 45" class="piece-img"><g fill="#fff" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 36.5c3.5-.9 9.5.4 13-1.8 3.5 2.2 9.5.9 13 1.8 1.5.5 2.4 1.4 2.4 2H7.1c0-.6.9-1.5 2.4-2z"/><path d="M15 32.5c2.5 2.2 12.5 2.2 15 0 .5-1.4 0-1.9 0-1.9 0-2.2-2.2-3.6-2.2-3.6 5-1.4 5.5-10.5-5.3-14.3-10.8 3.8-10.3 12.9-5.3 14.3 0 0-2.2 1.4-2.2 3.6 0 0-.5.5 0 1.9z"/><circle cx="22.5" cy="8.5" r="2.3"/><path d="M17.5 25.5h10M15.5 29.5h14M22.5 16v5"/></g></svg>`,
+  wN: `<svg viewBox="0 0 45 45" class="piece-img"><g stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 10.5c9.8 1 15.2 7.5 14.8 27.5H15.5c0-8.2 9-6.2 7.2-19.5" fill="#fff"/><path d="M24 18c.4 2.6-5 6.8-7.4 8.2-2.7 1.8-2.6 4-4.6 3.7-1-.9 1.3-2.8 0-2.7-.9.1.2 1.1-.9 1.8-.9 0-3.7.9-3.7-3.7 0-1.8 5.5-11 5.5-11s1.7-1.7 1.8-3.2c-.7-.9-.5-1.8-.5-2.7.9-.9 2.7 2.3 2.7 2.3h1.8s.7-1.8 2.3-2.7c.9 0 .9 2.7.9 2.7" fill="#fff"/><circle cx="10.2" cy="24.5" r="0.9" fill="#1f1d1a"/><path d="M15.2 16.2l-1.3-1.8" fill="none"/></g></svg>`,
+  wP: `<svg viewBox="0 0 45 45" class="piece-img"><path d="M22.5 10a4.2 4.2 0 0 0-4.2 4.2c0 1.4.7 2.6 1.8 3.3-2.3 1.2-3.9 3.6-3.9 6.3 0 1.9.7 3.5 1.9 4.7-3.2 1.1-6.2 4.8-6.2 10.6h21.2c0-5.8-3-9.5-6.2-10.6 1.2-1.2 1.9-2.8 1.9-4.7 0-2.7-1.6-5.1-3.9-6.3 1.1-.7 1.8-1.9 1.8-3.3A4.2 4.2 0 0 0 22.5 10z" fill="#fff" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  bK: `<svg viewBox="0 0 45 45" class="piece-img"><g fill="none" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.6v-5M20 8.5h5"/><path d="M22.5 25s4-7 2.8-10c0 0-.9-2.2-2.8-2.2s-2.8 2.2-2.8 2.2c-1.2 3 2.8 10 2.8 10" fill="#23211e"/><path d="M12 36.5c5.5 3 15.5 3 21 0v-6.5s8-4.2 5.4-9.8c-3.6-5.8-12.2-3.1-14.4 3.6V27v-3.2c-3.2-6.7-11.8-9.4-14.4-3.6-2.6 5.6 4.4 9.3 4.4 9.8v6.5z" fill="#23211e"/><path d="M12 30.5c5.5-2.6 15.5-2.6 21 0M12 33.8c5.5-2.6 15.5-2.6 21 0" stroke="#eae9e6" stroke-width="1.1"/></g></svg>`,
+  bQ: `<svg viewBox="0 0 45 45" class="piece-img"><g fill="#23211e" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="12.5" r="2.1"/><circle cx="15.2" cy="9.5" r="2.1"/><circle cx="22.5" cy="8.2" r="2.1"/><circle cx="29.8" cy="9.5" r="2.1"/><circle cx="37.5" cy="12.5" r="2.1"/><path d="M9.5 26.5c8-1.4 18-1.4 26 0l2-11.5-6.6 10-.5-13.2-4.8 12.6-3-13.8-3 13.8-4.8-12.6-.5 13.2-6.6-10 2 11.5z"/><path d="M9.5 26.5c0 2 1.5 2 2.4 3.7.9 1.4.8 1.2.4 3.2-1.3 1-1.3 2.3-1.3 2.3 6.2 1.2 16.8 1.2 23 0 0 0 0-1.3-1.3-2.3-.4-2-.5-1.8.4-3.2.9-1.7 2.4-1.7 2.4-3.7-8-1.4-18-1.4-26 0z"/><path d="M12.5 29.5h20M13 33.2h19" stroke="#eae9e6" stroke-width="1.1"/></g></svg>`,
+  bR: `<svg viewBox="0 0 45 45" class="piece-img"><g fill="#23211e" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 38.5h26v-3h-26v3zm2.8-3v-3.5h20.4v3.5H12.3zm-.8-21v-4.5h3.5v2h4.5v-2h4.9v2h4.5v-2h3.5v4.5"/><path d="M33.2 14.5l-2.5 2.5H14.3l-2.5-2.5M30.7 17v12H14.3V17M30.7 29l1.3 2.5H13l1.3-2.5"/><path d="M15 20.5h15M15 25.5h15" stroke="#eae9e6" stroke-width="1.1"/></g></svg>`,
+  bB: `<svg viewBox="0 0 45 45" class="piece-img"><g fill="#23211e" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 36.5c3.5-.9 9.5.4 13-1.8 3.5 2.2 9.5.9 13 1.8 1.5.5 2.4 1.4 2.4 2H7.1c0-.6.9-1.5 2.4-2z"/><path d="M15 32.5c2.5 2.2 12.5 2.2 15 0 .5-1.4 0-1.9 0-1.9 0-2.2-2.2-3.6-2.2-3.6 5-1.4 5.5-10.5-5.3-14.3-10.8 3.8-10.3 12.9-5.3 14.3 0 0-2.2 1.4-2.2 3.6 0 0-.5.5 0 1.9z"/><circle cx="22.5" cy="8.5" r="2.3"/><path d="M17.5 25.5h10M15.5 29.5h14M22.5 16v5" stroke="#eae9e6" stroke-width="1.1"/></g></svg>`,
+  bN: `<svg viewBox="0 0 45 45" class="piece-img"><g stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 10.5c9.8 1 15.2 7.5 14.8 27.5H15.5c0-8.2 9-6.2 7.2-19.5" fill="#23211e"/><path d="M24 18c.4 2.6-5 6.8-7.4 8.2-2.7 1.8-2.6 4-4.6 3.7-1-.9 1.3-2.8 0-2.7-.9.1.2 1.1-.9 1.8-.9 0-3.7.9-3.7-3.7 0-1.8 5.5-11 5.5-11s1.7-1.7 1.8-3.2c-.7-.9-.5-1.8-.5-2.7.9-.9 2.7 2.3 2.7 2.3h1.8s.7-1.8 2.3-2.7c.9 0 .9 2.7.9 2.7" fill="#23211e"/><circle cx="10.2" cy="24.5" r="0.9" fill="#eae9e6"/><path d="M25.5 15.5c2.2 3.2 3.2 8.2 3.2 16" fill="none" stroke="#eae9e6" stroke-width="1.1"/></g></svg>`,
+  bP: `<svg viewBox="0 0 45 45" class="piece-img"><path d="M22.5 10a4.2 4.2 0 0 0-4.2 4.2c0 1.4.7 2.6 1.8 3.3-2.3 1.2-3.9 3.6-3.9 6.3 0 1.9.7 3.5 1.9 4.7-3.2 1.1-6.2 4.8-6.2 10.6h21.2c0-5.8-3-9.5-6.2-10.6 1.2-1.2 1.9-2.8 1.9-4.7 0-2.7-1.6-5.1-3.9-6.3 1.1-.7 1.8-1.9 1.8-3.3A4.2 4.2 0 0 0 22.5 10z" fill="#23211e" stroke="#1f1d1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 };
 
-// ================= CLASSIFICATIONS =================
-const CLASSIFICATIONS = {
-  brilliant:  { key: 'brilliant',  label: 'Блестящий ход',   sym: '!!', color: '#1baca6' },
-  great:      { key: 'great',      label: 'Замечательный',   sym: '!',  color: '#5c8bb0' },
-  best:       { key: 'best',       label: 'Лучший ход',      sym: '★',  color: '#96bc4b' },
-  excellent:  { key: 'excellent',  label: 'Отличный ход',    sym: '👍', color: '#96bc4b' },
-  good:       { key: 'good',       label: 'Хороший ход',     sym: '✓',  color: '#96af8b' },
-  book:       { key: 'book',       label: 'Теоретический',   sym: '📖', color: '#a88865' },
-  inaccuracy: { key: 'inaccuracy', label: 'Неточность',      sym: '?!', color: '#f7c631' },
-  mistake:    { key: 'mistake',    label: 'Ошибка',          sym: '?',  color: '#e58f2a' },
-  blunder:    { key: 'blunder',    label: 'Зевок',           sym: '??', color: '#ca3431' }
-};
-
-// ================= OPENING BOOK =================
-const OPENINGS = [
-  ['e2e4', 'B00', 'Дебют королевской пешки'],
-  ['e2e4 e7e5', 'C20', 'Открытая игра'],
-  ['e2e4 e7e5 g1f3', 'C40', 'Дебют королевского коня'],
-  ['e2e4 e7e5 g1f3 b8c6', 'C44', 'Дебют королевского коня'],
-  ['e2e4 e7e5 g1f3 b8c6 f1b5', 'C60', 'Испанская партия (Руй Лопес)'],
-  ['e2e4 e7e5 g1f3 b8c6 f1b5 a7a6', 'C68', 'Испанская партия: вариант Морфи'],
-  ['e2e4 e7e5 g1f3 b8c6 f1b5 g8f6', 'C65', 'Испанская партия: Берлинская защита'],
-  ['e2e4 e7e5 g1f3 b8c6 f1c4', 'C50', 'Итальянская партия'],
-  ['e2e4 e7e5 g1f3 b8c6 f1c4 f8c5', 'C53', 'Итальянская партия: Тишайшая итальянка'],
-  ['e2e4 e7e5 g1f3 b8c6 f1c4 g8f6', 'C55', 'Защита двух коней'],
-  ['e2e4 e7e5 g1f3 b8c6 d2d4', 'C45', 'Шотландская партия'],
-  ['e2e4 e7e5 g1f3 g8f6', 'C42', 'Русская партия (защита Петрова)'],
-  ['e2e4 e7e5 g1f3 d7d6', 'C41', 'Защита Филидора'],
-  ['e2e4 e7e5 f2f4', 'C30', 'Королевский гамбит'],
-  ['e2e4 e7e5 b1c3', 'C25', 'Венская партия'],
-  ['e2e4 c7c5', 'B20', 'Сицилианская защита'],
-  ['e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6', 'B90', 'Сицилианская защита: вариант Найдорфа'],
-  ['e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 g7g6', 'B70', 'Сицилианская защита: вариант Дракона'],
-  ['e2e4 c7c5 c2c3', 'B22', 'Сицилианская защита: вариант Алапина'],
-  ['e2e4 e7e6', 'C00', 'Французская защита'],
-  ['e2e4 e7e6 d2d4 d7d5', 'C01', 'Французская защита'],
-  ['e2e4 c7c6', 'B10', 'Защита Каро-Канн'],
-  ['e2e4 c7c6 d2d4 d7d5', 'B12', 'Защита Каро-Канн'],
-  ['e2e4 d7d5', 'B01', 'Скандинавская защита'],
-  ['e2e4 g8f6', 'B02', 'Защита Алехина'],
-  ['e2e4 d7d6', 'B07', 'Защита Пирца-Уфимцева'],
-  ['d2d4', 'A40', 'Дебют ферзевой пешки'],
-  ['d2d4 d7d5', 'D00', 'Дебют ферзевых пешек'],
-  ['d2d4 d7d5 c2c4', 'D06', 'Ферзевый гамбит'],
-  ['d2d4 d7d5 c2c4 e7e6', 'D30', 'Отказанный ферзевый гамбит'],
-  ['d2d4 d7d5 c2c4 c7c6', 'D10', 'Славянская защита'],
-  ['d2d4 d7d5 g1f3 g8f6 c1f4', 'D02', 'Лондонская система'],
-  ['d2d4 g8f6', 'A45', 'Индийская защита'],
-  ['d2d4 g8f6 c2c4 e7e6 b1c3 f8b4', 'E20', 'Защита Нимцовича'],
-  ['d2d4 g8f6 c2c4 g7g6 b1c3 f8g7', 'E60', 'Староиндийская защита'],
-  ['d2d4 g8f6 c2c4 g7g6 b1c3 d7d5', 'D80', 'Защита Грюнфельда'],
-  ['c2c4', 'A10', 'Английское начало'],
-  ['g1f3', 'A04', 'Дебют Рети']
-];
-
-const BOOK_SET = new Set();
-OPENINGS.forEach(([line]) => {
-  const parts = line.split(' ');
-  for (let i = 1; i <= parts.length; i++) BOOK_SET.add(parts.slice(0, i).join(' '));
-});
-
-// ================= SOUND =================
-let audioCtx = null;
-function playSound(type) {
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    const now = audioCtx.currentTime;
-    if (type === 'capture') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(190, now);
-      osc.frequency.exponentialRampToValueAtTime(75, now + 0.07);
-      gain.gain.setValueAtTime(0.22, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-    } else if (type === 'check') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(520, now);
-      osc.frequency.exponentialRampToValueAtTime(280, now + 0.12);
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-    } else {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(300, now);
-      osc.frequency.exponentialRampToValueAtTime(120, now + 0.045);
-      gain.gain.setValueAtTime(0.16, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-    }
-    osc.start(now);
-    osc.stop(now + 0.14);
-  } catch {}
-}
-
-// ================= CHESS ENGINE =================
 const FILES = 'abcdefgh';
-const PIECE_VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
+const PIECE_VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
 
-function createInitialState() {
-  const board = Array(8).fill(null).map(() => Array(8).fill(null));
-  const back = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
+function startBoard() {
+  const b = Array(8).fill(null).map(() => Array(8).fill(null));
+  const back = ['r','n','b','q','k','b','n','r'];
   for (let c = 0; c < 8; c++) {
-    board[0][c] = { color: 'b', type: back[c] };
-    board[1][c] = { color: 'b', type: 'p' };
-    board[6][c] = { color: 'w', type: 'p' };
-    board[7][c] = { color: 'w', type: back[c] };
+    b[0][c] = { color:'b', type:back[c] };
+    b[1][c] = { color:'b', type:'p' };
+    b[6][c] = { color:'w', type:'p' };
+    b[7][c] = { color:'w', type:back[c] };
   }
-  return { board, turn: 'w', castling: { wK: true, wQ: true, bK: true, bQ: true }, ep: null, halfmove: 0, fullmove: 1 };
+  return { board:b, turn:'w', castling:{wK:true,wQ:true,bK:true,bQ:true}, ep:null };
 }
 
 function cloneState(s) {
-  return {
-    board: s.board.map(row => row.map(p => (p ? { ...p } : null))),
-    turn: s.turn,
-    castling: { ...s.castling },
-    ep: s.ep ? { ...s.ep } : null,
-    halfmove: s.halfmove,
-    fullmove: s.fullmove
-  };
+  return { board:s.board.map(r=>r.map(p=>p?{...p}:null)), turn:s.turn, castling:{...s.castling}, ep:s.ep?{...s.ep}:null };
 }
 
-function sqName(r, c) { return FILES[c] + (8 - r); }
-function uciOf(m) { return sqName(m.fr, m.fc) + sqName(m.tr, m.tc) + (m.promo || ''); }
-function parseUci(uci) {
-  if (!uci || uci.length < 4) return null;
-  return { fr: 8 - parseInt(uci[1], 10), fc: FILES.indexOf(uci[0]), tr: 8 - parseInt(uci[3], 10), tc: FILES.indexOf(uci[2]), promo: uci[4] || null };
-}
+function inBounds(r,c){ return r>=0&&r<8&&c>=0&&c<8; }
+function sqName(r,c){ return FILES[c]+(8-r); }
+function uciOf(m){ return sqName(m.fr,m.fc)+sqName(m.tr,m.tc)+(m.promo||''); }
+function parseUci(u){ return (!u||u.length<4)?null:{fr:8-+u[1],fc:FILES.indexOf(u[0]),tr:8-+u[3],tc:FILES.indexOf(u[2]),promo:u[4]||null}; }
 
-function stateToFen(s) {
-  let fen = '';
-  for (let r = 0; r < 8; r++) {
-    let empty = 0;
-    for (let c = 0; c < 8; c++) {
-      const p = s.board[r][c];
-      if (!p) empty++;
-      else {
-        if (empty) { fen += empty; empty = 0; }
-        fen += p.color === 'w' ? p.type.toUpperCase() : p.type;
-      }
-    }
-    if (empty) fen += empty;
-    if (r < 7) fen += '/';
-  }
-  let cast = '';
-  if (s.castling.wK) cast += 'K';
-  if (s.castling.wQ) cast += 'Q';
-  if (s.castling.bK) cast += 'k';
-  if (s.castling.bQ) cast += 'q';
-  if (!cast) cast = '-';
-  const ep = s.ep ? sqName(s.ep.r, s.ep.c) : '-';
-  return `${fen} ${s.turn} ${cast} ${ep} ${s.halfmove} ${s.fullmove}`;
-}
-
-function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
-
-function findKing(s, color) {
-  for (let r = 0; r < 8; r++)
-    for (let c = 0; c < 8; c++) {
-      const p = s.board[r][c];
-      if (p && p.color === color && p.type === 'k') return { r, c };
-    }
+function findKing(s,color){
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){ const p=s.board[r][c]; if(p&&p.color===color&&p.type==='k') return {r,c}; }
   return null;
 }
 
-function isAttacked(s, tr, tc, byColor) {
-  const pr = byColor === 'w' ? tr + 1 : tr - 1;
-  for (const dc of [-1, 1]) {
-    if (inBounds(pr, tc + dc)) {
-      const p = s.board[pr][tc + dc];
-      if (p && p.color === byColor && p.type === 'p') return true;
-    }
+function isAttacked(s,tr,tc,by){
+  const pr = by==='w'?tr+1:tr-1;
+  for(const dc of [-1,1]) if(inBounds(pr,tc+dc)){ const p=s.board[pr][tc+dc]; if(p&&p.color===by&&p.type==='p') return true; }
+  for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]){
+    const r=tr+dr,c=tc+dc; if(inBounds(r,c)){ const p=s.board[r][c]; if(p&&p.color===by&&p.type==='n') return true; }
   }
-  const kn = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
-  for (const [dr, dc] of kn) {
-    const r = tr + dr, c = tc + dc;
-    if (inBounds(r, c)) {
-      const p = s.board[r][c];
-      if (p && p.color === byColor && p.type === 'n') return true;
-    }
-  }
-  for (let dr = -1; dr <= 1; dr++)
-    for (let dc = -1; dc <= 1; dc++) {
-      if (!dr && !dc) continue;
-      const r = tr + dr, c = tc + dc;
-      if (inBounds(r, c)) {
-        const p = s.board[r][c];
-        if (p && p.color === byColor && p.type === 'k') return true;
-      }
-    }
-  const dirs = [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
-  for (let i = 0; i < 8; i++) {
-    const [dr, dc] = dirs[i];
-    let r = tr + dr, c = tc + dc;
-    while (inBounds(r, c)) {
-      const p = s.board[r][c];
-      if (p) {
-        if (p.color === byColor) {
-          if (i < 4 && (p.type === 'r' || p.type === 'q')) return true;
-          if (i >= 4 && (p.type === 'b' || p.type === 'q')) return true;
-        }
-        break;
-      }
-      r += dr; c += dc;
-    }
+  for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){ if(!dr&&!dc) continue; const r=tr+dr,c=tc+dc; if(inBounds(r,c)){ const p=s.board[r][c]; if(p&&p.color===by&&p.type==='k') return true; } }
+  const dirs=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+  for(let i=0;i<8;i++){
+    const [dr,dc]=dirs[i]; let r=tr+dr,c=tc+dc;
+    while(inBounds(r,c)){ const p=s.board[r][c]; if(p){ if(p.color===by&&((i<4&&(p.type==='r'||p.type==='q'))||(i>=4&&(p.type==='b'||p.type==='q')))) return true; break; } r+=dr;c+=dc; }
   }
   return false;
 }
 
-function isInCheck(s, color) {
-  const k = findKing(s, color);
-  return k ? isAttacked(s, k.r, k.c, color === 'w' ? 'b' : 'w') : false;
-}
+function isInCheck(s,color){ const k=findKing(s,color); return k?isAttacked(s,k.r,k.c,color==='w'?'b':'w'):false; }
 
-function generatePseudoMoves(s, color) {
-  const moves = [];
-  for (let r = 0; r < 8; r++) {
-    for (let c = 0; c < 8; c++) {
-      const p = s.board[r][c];
-      if (!p || p.color !== color) continue;
-      if (p.type === 'p') {
-        const dir = color === 'w' ? -1 : 1;
-        const start = color === 'w' ? 6 : 1;
-        const promoR = color === 'w' ? 0 : 7;
-        const r1 = r + dir;
-        if (inBounds(r1, c) && !s.board[r1][c]) {
-          if (r1 === promoR) ['q','r','b','n'].forEach(pr => moves.push({ fr:r, fc:c, tr:r1, tc:c, promo:pr }));
-          else {
-            moves.push({ fr:r, fc:c, tr:r1, tc:c });
-            const r2 = r + dir * 2;
-            if (r === start && !s.board[r2][c]) moves.push({ fr:r, fc:c, tr:r2, tc:c, dbl:true });
-          }
-        }
-        for (const dc of [-1, 1]) {
-          const nc = c + dc;
-          if (!inBounds(r1, nc)) continue;
-          const t = s.board[r1][nc];
-          if (t && t.color !== color) {
-            if (r1 === promoR) ['q','r','b','n'].forEach(pr => moves.push({ fr:r, fc:c, tr:r1, tc:nc, promo:pr, cap:t }));
-            else moves.push({ fr:r, fc:c, tr:r1, tc:nc, cap:t });
-          } else if (s.ep && s.ep.r === r1 && s.ep.c === nc) {
-            moves.push({ fr:r, fc:c, tr:r1, tc:nc, epCap:true, cap:s.board[r][nc] });
-          }
-        }
-      } else if (p.type === 'n') {
-        for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
-          const nr = r + dr, nc = c + dc;
-          if (!inBounds(nr, nc)) continue;
-          const t = s.board[nr][nc];
-          if (!t || t.color !== color) moves.push({ fr:r, fc:c, tr:nr, tc:nc, cap:t });
-        }
-      } else if (p.type === 'b' || p.type === 'r' || p.type === 'q') {
-        const dirs = [];
-        if (p.type === 'r' || p.type === 'q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
-        if (p.type === 'b' || p.type === 'q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
-        for (const [dr, dc] of dirs) {
-          let nr = r + dr, nc = c + dc;
-          while (inBounds(nr, nc)) {
-            const t = s.board[nr][nc];
-            if (!t) moves.push({ fr:r, fc:c, tr:nr, tc:nc });
-            else {
-              if (t.color !== color) moves.push({ fr:r, fc:c, tr:nr, tc:nc, cap:t });
-              break;
-            }
-            nr += dr; nc += dc;
-          }
-        }
-      } else if (p.type === 'k') {
-        for (let dr = -1; dr <= 1; dr++)
-          for (let dc = -1; dc <= 1; dc++) {
-            if (!dr && !dc) continue;
-            const nr = r + dr, nc = c + dc;
-            if (!inBounds(nr, nc)) continue;
-            const t = s.board[nr][nc];
-            if (!t || t.color !== color) moves.push({ fr:r, fc:c, tr:nr, tc:nc, cap:t });
-          }
-        const opp = color === 'w' ? 'b' : 'w';
-        const row = color === 'w' ? 7 : 0;
-        if (r === row && c === 4 && !isAttacked(s, row, 4, opp)) {
-          if (s.castling[color+'K'] && !s.board[row][5] && !s.board[row][6] && !isAttacked(s,row,5,opp) && !isAttacked(s,row,6,opp))
-            moves.push({ fr:row, fc:4, tr:row, tc:6, castle:'K' });
-          if (s.castling[color+'Q'] && !s.board[row][3] && !s.board[row][2] && !s.board[row][1] && !isAttacked(s,row,3,opp) && !isAttacked(s,row,2,opp))
-            moves.push({ fr:row, fc:4, tr:row, tc:2, castle:'Q' });
-        }
+function pseudoMoves(s,color){
+  const res=[];
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const p=s.board[r][c]; if(!p||p.color!==color) continue;
+    if(p.type==='p'){
+      const dir=color==='w'?-1:1, start=color==='w'?6:1, prR=color==='w'?0:7, r1=r+dir;
+      if(inBounds(r1,c)&&!s.board[r1][c]){
+        if(r1===prR) ['q','r','b','n'].forEach(pr=>res.push({fr:r,fc:c,tr:r1,tc:c,promo:pr}));
+        else{ res.push({fr:r,fc:c,tr:r1,tc:c}); const r2=r+dir*2; if(r===start&&!s.board[r2][c]) res.push({fr:r,fc:c,tr:r2,tc:c,dbl:true}); }
+      }
+      for(const dc of [-1,1]){
+        const nc=c+dc; if(!inBounds(r1,nc)) continue;
+        const t=s.board[r1][nc];
+        if(t&&t.color!==color){ if(r1===prR) ['q','r','b','n'].forEach(pr=>res.push({fr:r,fc:c,tr:r1,tc:nc,promo:pr,cap:t})); else res.push({fr:r,fc:c,tr:r1,tc:nc,cap:t}); }
+        else if(s.ep&&s.ep.r===r1&&s.ep.c===nc) res.push({fr:r,fc:c,tr:r1,tc:nc,epCap:true,cap:s.board[r][nc]});
+      }
+    } else if(p.type==='n'){
+      for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]){
+        const nr=r+dr,nc=c+dc; if(!inBounds(nr,nc)) continue; const t=s.board[nr][nc]; if(!t||t.color!==color) res.push({fr:r,fc:c,tr:nr,tc:nc,cap:t});
+      }
+    } else if(p.type==='b'||p.type==='r'||p.type==='q'){
+      const dirs=[]; if(p.type!=='b') dirs.push([-1,0],[1,0],[0,-1],[0,1]); if(p.type!=='r') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+      for(const [dr,dc] of dirs){ let nr=r+dr,nc=c+dc; while(inBounds(nr,nc)){ const t=s.board[nr][nc]; if(!t) res.push({fr:r,fc:c,tr:nr,tc:nc}); else{ if(t.color!==color) res.push({fr:r,fc:c,tr:nr,tc:nc,cap:t}); break; } nr+=dr;nc+=dc; } }
+    } else if(p.type==='k'){
+      for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){ if(!dr&&!dc) continue; const nr=r+dr,nc=c+dc; if(!inBounds(nr,nc)) continue; const t=s.board[nr][nc]; if(!t||t.color!==color) res.push({fr:r,fc:c,tr:nr,tc:nc,cap:t}); }
+      const opp=color==='w'?'b':'w', row=color==='w'?7:0;
+      if(r===row&&c===4&&!isAttacked(s,row,4,opp)){
+        if(s.castling[color+'K']&&!s.board[row][5]&&!s.board[row][6]&&!isAttacked(s,row,5,opp)&&!isAttacked(s,row,6,opp)) res.push({fr:row,fc:4,tr:row,tc:6,castle:'K'});
+        if(s.castling[color+'Q']&&!s.board[row][3]&&!s.board[row][2]&&!s.board[row][1]&&!isAttacked(s,row,3,opp)&&!isAttacked(s,row,2,opp)) res.push({fr:row,fc:4,tr:row,tc:2,castle:'Q'});
       }
     }
   }
-  return moves;
+  return res;
 }
 
-function applyMove(s, m) {
-  const ns = cloneState(s);
-  const p = ns.board[m.fr][m.fc];
-  ns.board[m.fr][m.fc] = null;
-  if (m.epCap) ns.board[m.fr][m.tc] = null;
-  if (m.castle === 'K') { ns.board[m.tr][5] = ns.board[m.tr][7]; ns.board[m.tr][7] = null; }
-  else if (m.castle === 'Q') { ns.board[m.tr][3] = ns.board[m.tr][0]; ns.board[m.tr][0] = null; }
-  ns.board[m.tr][m.tc] = m.promo ? { color: p.color, type: m.promo } : p;
-  if (p.type === 'k') { ns.castling[p.color+'K'] = false; ns.castling[p.color+'Q'] = false; }
-  if (m.fr===7&&m.fc===0 || m.tr===7&&m.tc===0) ns.castling.wQ = false;
-  if (m.fr===7&&m.fc===7 || m.tr===7&&m.tc===7) ns.castling.wK = false;
-  if (m.fr===0&&m.fc===0 || m.tr===0&&m.tc===0) ns.castling.bQ = false;
-  if (m.fr===0&&m.fc===7 || m.tr===0&&m.tc===7) ns.castling.bK = false;
-  ns.ep = m.dbl ? { r: (m.fr + m.tr)/2, c: m.fc } : null;
-  ns.halfmove = (p.type === 'p' || m.cap) ? 0 : ns.halfmove + 1;
-  if (ns.turn === 'b') ns.fullmove++;
-  ns.turn = ns.turn === 'w' ? 'b' : 'w';
+function applyMove(s,m){
+  const ns=cloneState(s), p=ns.board[m.fr][m.fc];
+  ns.board[m.fr][m.fc]=null;
+  if(m.epCap) ns.board[m.fr][m.tc]=null;
+  if(m.castle==='K'){ ns.board[m.tr][5]=ns.board[m.tr][7]; ns.board[m.tr][7]=null; }
+  if(m.castle==='Q'){ ns.board[m.tr][3]=ns.board[m.tr][0]; ns.board[m.tr][0]=null; }
+  ns.board[m.tr][m.tc]=m.promo?{color:p.color,type:m.promo}:p;
+  if(p.type==='k'){ ns.castling[p.color+'K']=false; ns.castling[p.color+'Q']=false; }
+  ns.ep=m.dbl?{r:(m.fr+m.tr)/2,c:m.fc}:null;
+  ns.turn=ns.turn==='w'?'b':'w';
   return ns;
 }
 
-function getLegalMoves(s, color = s.turn) {
-  return generatePseudoMoves(s, color).filter(m => !isInCheck(applyMove(s, m), color));
-}
+function legalMoves(s){ return pseudoMoves(s,s.turn).filter(m=>!isInCheck(applyMove(s,m),s.turn)); }
 
-function formatSan(s, m) {
-  if (m.castle === 'K') return 'O-O';
-  if (m.castle === 'Q') return 'O-O-O';
-  const p = s.board[m.fr][m.fc];
-  let san = p.type === 'p' ? '' : p.type.toUpperCase();
-  if (m.cap) { if (p.type === 'p') san += FILES[m.fc]; san += 'x'; }
-  san += sqName(m.tr, m.tc);
-  if (m.promo) san += '=' + m.promo.toUpperCase();
-  const ns = applyMove(s, m);
-  if (isInCheck(ns, ns.turn)) san += getLegalMoves(ns, ns.turn).length === 0 ? '#' : '+';
-  return san;
-}
-
-// ================= FAST FALLBACK ENGINE =================
-function evaluateBoard(s) {
-  let score = 0;
-  for (let r = 0; r < 8; r++)
-    for (let c = 0; c < 8; c++) {
-      const p = s.board[r][c];
-      if (!p) continue;
-      let val = PIECE_VALUES[p.type];
-      if (p.type !== 'k') val += (7 - (Math.abs(3.5 - r) + Math.abs(3.5 - c))) * 4;
-      score += p.color === 'w' ? val : -val;
-    }
-  return score;
-}
-
-function quickFallbackBestMove(s) {
-  const moves = getLegalMoves(s);
-  if (!moves.length) return { score: 0, bestMove: null };
-  const maxW = s.turn === 'w';
-  let best = moves[0];
-  let bestVal = maxW ? -Infinity : Infinity;
-  for (const m of moves) {
-    const ns = applyMove(s, m);
-    let v = evaluateBoard(ns);
-    if (m.cap) v += (maxW ? 1 : -1) * PIECE_VALUES[m.cap.type] * 0.15;
-    if (maxW ? v > bestVal : v < bestVal) { bestVal = v; best = m; }
+function quickHint(s){
+  const ms=legalMoves(s); if(!ms.length) return null;
+  const maxW=s.turn==='w'; let best=ms[0], bestV=maxW?-1e9:1e9;
+  for(const m of ms){
+    const ns=applyMove(s,m); let v=0;
+    for(let r=0;r<8;r++) for(let c=0;c<8;c++){ const p=ns.board[r][c]; if(p) v+=(p.color==='w'?1:-1)*PIECE_VAL[p.type]; }
+    if(m.cap) v+=(maxW?1:-1)*PIECE_VAL[m.cap.type]*0.2;
+    if(maxW?v>bestV:v<bestV){ bestV=v; best=m; }
   }
-  return { score: bestVal, bestMove: uciOf(best) };
+  return uciOf(best);
 }
 
-// ================= STOCKFISH 19 WORKER (INSTANT TIMEOUT) =================
-let sfWorker = null;
-let sfReady = false;
-let sfPending = null;
-let sfLastEval = 0;
-let sfLastBest = null;
-
-function initStockfish() {
-  const dot = document.getElementById('engineDot');
-  const status = document.getElementById('engineStatus');
-  try {
-    sfWorker = new Worker('./stockfish-19-lite-single.js#./stockfish-19-lite-single.wasm');
-    const timeout = setTimeout(() => {
-      if (!sfReady) { status.textContent = 'Мгновенный режим'; dot.classList.remove('online'); }
-    }, 2500);
-
-    sfWorker.onmessage = (e) => {
-      const line = typeof e.data === 'string' ? e.data : '';
-      if (line === 'uciok') sfWorker.postMessage('isready');
-      else if (line === 'readyok') {
-        sfReady = true;
-        clearTimeout(timeout);
-        status.textContent = 'Stockfish 19';
-        dot.classList.add('online');
-      } else if (line.startsWith('info ')) {
-        const mCp = line.match(/score cp (-?\d+)/);
-        const mMate = line.match(/score mate (-?\d+)/);
-        if (mCp) sfLastEval = parseInt(mCp[1], 10);
-        else if (mMate) sfLastEval = parseInt(mMate[1], 10) > 0 ? 15000 : -15000;
-      } else if (line.startsWith('bestmove ')) {
-        sfLastBest = line.split(' ')[1];
-        if (sfPending) { const r = sfPending; sfPending = null; r({ score: sfLastEval, bestMove: sfLastBest }); }
-      }
+// Stockfish 19 worker (non-blocking)
+let sf=null, sfReady=false, sfCb=null, sfBest=null;
+function initSF(){
+  try{
+    sf=new Worker('./stockfish-19-lite-single.js#./stockfish-19-lite-single.wasm');
+    sf.onmessage=(e)=>{
+      const l=typeof e.data==='string'?e.data:'';
+      if(l==='uciok') sf.postMessage('isready');
+      else if(l==='readyok'){ sfReady=true; document.getElementById('sfDot').classList.add('on'); document.getElementById('sfLabel').textContent='SF 19'; }
+      else if(l.startsWith('bestmove ')){ sfBest=l.split(' ')[1]; if(sfCb){ const f=sfCb; sfCb=null; f(sfBest); } }
     };
-    sfWorker.onerror = () => { sfReady = false; status.textContent = 'Мгновенный режим'; dot.classList.remove('online'); };
-    sfWorker.postMessage('uci');
-  } catch {
-    status.textContent = 'Мгновенный режим';
-    dot.classList.remove('online');
-  }
+    sf.postMessage('uci');
+  }catch{}
 }
 
-function analyzeFast(s, movetime = 60) {
-  return new Promise((resolve) => {
-    if (!sfReady || !sfWorker) {
-      resolve(quickFallbackBestMove(s));
-      return;
-    }
-    let done = false;
-    const guard = setTimeout(() => {
-      if (done) return;
-      done = true;
-      sfPending = null;
-      try { sfWorker.postMessage('stop'); } catch {}
-      resolve(quickFallbackBestMove(s));
-    }, movetime + 45);
-
-    sfLastEval = 0;
-    sfLastBest = null;
-    sfPending = (res) => {
-      if (done) return;
-      done = true;
-      clearTimeout(guard);
-      const wScore = s.turn === 'w' ? res.score : -res.score;
-      resolve({ score: wScore, bestMove: res.bestMove });
-    };
-    sfWorker.postMessage('position fen ' + stateToFen(s));
-    sfWorker.postMessage('go movetime ' + movetime);
-  });
+function fenOf(s){
+  let f='';
+  for(let r=0;r<8;r++){ let e=0; for(let c=0;c<8;c++){ const p=s.board[r][c]; if(!p) e++; else{ if(e){f+=e;e=0;} f+=p.color==='w'?p.type.toUpperCase():p.type; } } if(e)f+=e; if(r<7)f+='/'; }
+  return `${f} ${s.turn} - - 0 1`;
 }
 
-// ================= GAME STATE =================
-let state = createInitialState();
+// State
+let state = startBoard();
 let history = [];
-let viewIndex = -1;
-let selectedSq = null;
-let legalTargets = [];
+let selected = null, targets = [];
 let flipped = false;
-let playerSide = 'both';
-let hintMoveUci = null;
-let lastEvalCache = 0;
+let hintUci = null;
+let setupMode = false;
+let setupTool = { color:'w', type:'p', erase:false };
 
-function currentBoardState() {
-  return (viewIndex < 0 || viewIndex >= history.length) ? state : history[viewIndex].stateAfter;
+function drawHintArrow(uci){
+  const svg = document.getElementById('arrowLayer');
+  svg.innerHTML = '';
+  const m = parseUci(uci);
+  if(!m) return;
+  const xy = (r,c)=>[ (flipped?7-c:c)*100+50, (flipped?7-r:r)*100+50 ];
+  const [x1,y1]=xy(m.fr,m.fc), [x2,y2]=xy(m.tr,m.tc);
+  const a=Math.atan2(y2-y1,x2-x1);
+  const sx=x1+Math.cos(a)*16, sy=y1+Math.sin(a)*16, tx=x2-Math.cos(a)*22, ty=y2-Math.sin(a)*22;
+  svg.innerHTML = `<defs><marker id="arr" markerWidth="4" markerHeight="4" refX="1.6" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="rgba(27,172,166,0.95)"/></marker></defs><line x1="${sx}" y1="${sy}" x2="${tx}" y2="${ty}" stroke="rgba(27,172,166,0.95)" stroke-width="9" stroke-linecap="round" marker-end="url(#arr)"/>`;
 }
 
-function detectOpening(uciSeq) {
-  let best = { eco: 'ECO', name: 'Начальная позиция' };
-  let bestLen = 0;
-  for (const [line, eco, name] of OPENINGS) {
-    if ((uciSeq === line || uciSeq.startsWith(line + ' ')) && line.length > bestLen) {
-      bestLen = line.length;
-      best = { eco, name };
+function render(){
+  const boardEl=document.getElementById('board');
+  boardEl.innerHTML='';
+  const last=history.length?history[history.length-1].move:null;
+  const chk=isInCheck(state,state.turn)?findKing(state,state.turn):null;
+
+  for(let dr=0;dr<8;dr++) for(let dc=0;dc<8;dc++){
+    const r=flipped?7-dr:dr, c=flipped?7-dc:dc;
+    const isLight=(r+c)%2===0;
+    const sq=document.createElement('div');
+    sq.className='sq '+(isLight?'light':'dark');
+    if(!setupMode&&last&&((last.fr===r&&last.fc===c)||(last.tr===r&&last.tc===c))) sq.classList.add('last');
+    if(selected&&selected.r===r&&selected.c===c) sq.classList.add('sel');
+    if(chk&&chk.r===r&&chk.c===c) sq.classList.add('check');
+    if(dc===0){ const cr=document.createElement('span'); cr.className='coord r'; cr.textContent=8-r; sq.appendChild(cr); }
+    if(dr===7){ const cf=document.createElement('span'); cf.className='coord f'; cf.textContent=FILES[c]; sq.appendChild(cf); }
+    const p=state.board[r][c];
+    if(p) sq.innerHTML+=PIECE_SVG[p.color+p.type.toUpperCase()];
+    if(!setupMode&&targets.some(m=>m.tr===r&&m.tc===c)){
+      const mk=document.createElement('div'); mk.className=p?'ring-move':'dot-move'; sq.appendChild(mk);
     }
-  }
-  return best;
-}
-
-function classifyMove(isBook, moverColor, bestUci, playedUci, evalBefore, evalAfter, moveObj) {
-  if (isBook) return { cls: CLASSIFICATIONS.book, explain: 'Теоретический ход из дебютной книги.' };
-  const delta = moverColor === 'w' ? (evalAfter - evalBefore) : (evalBefore - evalAfter);
-  const loss = Math.max(0, -delta);
-  const isBest = playedUci === bestUci;
-
-  if (moveObj.cap && loss <= 25 && delta >= 180) return { cls: CLASSIFICATIONS.brilliant, explain: 'Блестящий тактический удар с сохранением перевеса.' };
-  if (isBest && loss <= 10) {
-    if (delta >= 120) return { cls: CLASSIFICATIONS.great, explain: 'Замечательный ход, резко улучшающий позицию.' };
-    return { cls: CLASSIFICATIONS.best, explain: 'Сильнейший ход по оценке движка.' };
-  }
-  if (loss <= 25) return { cls: CLASSIFICATIONS.excellent, explain: 'Отличный ход, почти не уступающий лучшему.' };
-  if (loss <= 55) return { cls: CLASSIFICATIONS.good, explain: 'Хороший, надёжный ход.' };
-  if (loss <= 110) return { cls: CLASSIFICATIONS.inaccuracy, explain: `Неточность: потеря около ${(loss/100).toFixed(1)} пешки.` };
-  if (loss <= 250) return { cls: CLASSIFICATIONS.mistake, explain: `Ошибка: потеря около ${(loss/100).toFixed(1)} пешки.` };
-  return { cls: CLASSIFICATIONS.blunder, explain: `Зевок: потеря около ${(loss/100).toFixed(1)} пешки.` };
-}
-
-// Compact, neat arrow (smaller shaft & head)
-function drawArrow(fromUci, color = 'rgba(150, 188, 75, 0.85)') {
-  const layer = document.getElementById('arrowLayer');
-  layer.innerHTML = '';
-  if (!fromUci || fromUci.length < 4) return;
-  const m = parseUci(fromUci);
-  if (!m) return;
-  const sqToXY = (r, c) => {
-    const dr = flipped ? 7 - r : r;
-    const dc = flipped ? 7 - c : c;
-    return [dc * 100 + 50, dr * 100 + 50];
-  };
-  const [x1, y1] = sqToXY(m.fr, m.fc);
-  const [x2, y2] = sqToXY(m.tr, m.tc);
-  const angle = Math.atan2(y2 - y1, x2 - x1);
-  const sx = x1 + Math.cos(angle) * 18;
-  const sy = y1 + Math.sin(angle) * 18;
-  const tx = x2 - Math.cos(angle) * 24;
-  const ty = y2 - Math.sin(angle) * 24;
-  layer.innerHTML = `
-    <defs>
-      <marker id="ah" markerWidth="4.5" markerHeight="4.5" refX="1.8" refY="2.25" orient="auto">
-        <polygon points="0 0, 4.5 2.25, 0 4.5" fill="${color}" />
-      </marker>
-    </defs>
-    <line x1="${sx}" y1="${sy}" x2="${tx}" y2="${ty}"
-      stroke="${color}" stroke-width="10" stroke-linecap="round" marker-end="url(#ah)" />
-  `;
-}
-
-function renderBoard() {
-  const boardEl = document.getElementById('board');
-  boardEl.innerHTML = '';
-  const bs = currentBoardState();
-  const activeEntry = history.length ? history[viewIndex >= 0 ? viewIndex : history.length - 1] : null;
-  const kingInCheck = isInCheck(bs, bs.turn) ? findKing(bs, bs.turn) : null;
-
-  for (let dr = 0; dr < 8; dr++) {
-    for (let dc = 0; dc < 8; dc++) {
-      const r = flipped ? 7 - dr : dr;
-      const c = flipped ? 7 - dc : dc;
-      const isLight = (r + c) % 2 === 0;
-      const sq = document.createElement('div');
-      sq.className = 'sq ' + (isLight ? 'light' : 'dark');
-
-      if (activeEntry && ((activeEntry.move.fr===r&&activeEntry.move.fc===c) || (activeEntry.move.tr===r&&activeEntry.move.tc===c)))
-        sq.classList.add('last-move');
-      if (selectedSq && selectedSq.r === r && selectedSq.c === c) sq.classList.add('selected');
-      if (kingInCheck && kingInCheck.r === r && kingInCheck.c === c) sq.classList.add('in-check');
-
-      if (dc === 0) { const cr = document.createElement('span'); cr.className = 'coord rank'; cr.textContent = 8 - r; sq.appendChild(cr); }
-      if (dr === 7) { const cf = document.createElement('span'); cf.className = 'coord file'; cf.textContent = FILES[c]; sq.appendChild(cf); }
-
-      const p = bs.board[r][c];
-      if (p) sq.insertAdjacentHTML('beforeend', PIECE_SVG[p.color + p.type.toUpperCase()]);
-
-      if (legalTargets.some(m => m.tr === r && m.tc === c)) {
-        const mark = document.createElement('div');
-        mark.className = p ? 'legal-ring' : 'legal-dot';
-        sq.appendChild(mark);
-      }
-
-      if (activeEntry && activeEntry.cls && activeEntry.move.tr === r && activeEntry.move.tc === c) {
-        const b = document.createElement('div');
-        b.className = 'move-badge';
-        b.style.background = activeEntry.cls.color;
-        b.textContent = activeEntry.cls.sym;
-        sq.appendChild(b);
-      }
-
-      sq.addEventListener('click', () => onSquareClick(r, c));
-      boardEl.appendChild(sq);
-    }
+    sq.onclick=()=>onSqClick(r,c);
+    boardEl.appendChild(sq);
   }
 
-  const uciSeq = history.slice(0, (viewIndex >= 0 ? viewIndex : history.length - 1) + 1).map(h => h.uci).join(' ');
-  const op = detectOpening(uciSeq);
-  document.getElementById('openingName').textContent = op.name;
-  document.getElementById('openingEco').textContent = op.eco;
+  document.getElementById('turnLabel').textContent = state.turn==='w'?'Ход белых':'Ход чёрных';
+  document.getElementById('hintLabel').textContent = hintUci ? `Подсказка: ${hintUci}` : '';
+  drawHintArrow(hintUci);
 
-  const legals = getLegalMoves(bs);
-  const ti = document.getElementById('turnIndicator');
-  ti.textContent = legals.length === 0
-    ? (isInCheck(bs, bs.turn) ? `Мат! Победили ${bs.turn === 'w' ? 'чёрные' : 'белые'}` : 'Пат (ничья)')
-    : (bs.turn === 'w' ? 'Ход белых' : 'Ход чёрных');
-
-  document.getElementById('topAvatar').textContent = flipped ? '♙' : '♟';
-  document.getElementById('topName').textContent = flipped ? 'Белые' : 'Чёрные';
-  document.getElementById('bottomAvatar').textContent = flipped ? '♟' : '♙';
-  document.getElementById('bottomName').textContent = flipped ? 'Чёрные' : 'Белые';
-
-  if (hintMoveUci) drawArrow(hintMoveUci, 'rgba(27, 172, 166, 0.92)');
-  else drawArrow(null);
-
-  renderMoveList();
-  renderReviewCard(activeEntry);
-  renderStats();
+  const mb=document.getElementById('movesBox');
+  if(!history.length) mb.textContent='Ходов пока нет';
+  else mb.innerHTML=history.map((h,i)=>(i%2===0?`<b>${i/2+1}.</b> `:'')+h.uci+' ').join('');
 }
 
-function renderMoveList() {
-  const el = document.getElementById('movesList');
-  el.innerHTML = '';
-  for (let i = 0; i < history.length; i += 2) {
-    const row = document.createElement('div');
-    row.className = 'move-row';
-    const num = document.createElement('div');
-    num.className = 'move-num';
-    num.textContent = `${Math.floor(i/2)+1}.`;
-    row.appendChild(num);
-    for (let j = 0; j < 2; j++) {
-      const idx = i + j;
-      const cell = document.createElement('div');
-      cell.className = 'move-cell';
-      if (idx < history.length) {
-        const h = history[idx];
-        if ((viewIndex >= 0 ? viewIndex : history.length - 1) === idx) cell.classList.add('current');
-        if (h.cls) {
-          const mb = document.createElement('span');
-          mb.className = 'mini-badge';
-          mb.style.background = h.cls.color;
-          mb.textContent = h.cls.sym;
-          cell.appendChild(mb);
-        }
-        const txt = document.createElement('span');
-        txt.textContent = h.san;
-        cell.appendChild(txt);
-        cell.onclick = () => { viewIndex = idx; hintMoveUci = null; renderBoard(); };
-      }
-      row.appendChild(cell);
-    }
-    el.appendChild(row);
-  }
-  el.scrollTop = el.scrollHeight;
-}
-
-function renderReviewCard(entry) {
-  const card = document.getElementById('reviewCard');
-  if (!entry || !entry.cls) {
-    card.innerHTML = `
-      <div class="review-top">
-        <div class="review-icon" style="background: var(--c-book);">📖</div>
-        <div class="review-move-title">Игра с самим собой</div>
-      </div>
-      <div class="review-explain">Бот не ходит сам. Нажмите «Подсказка лучшего хода» для стрелки.</div>
-    `;
+function onSqClick(r,c){
+  if(setupMode){
+    if(setupTool.erase) state.board[r][c]=null;
+    else state.board[r][c]={color:setupTool.color,type:setupTool.type};
+    hintUci=null;
+    render();
     return;
   }
-  const hintNote = hintMoveUci ? `<div class="review-best">Подсказка: ${hintMoveUci}</div>` : '';
-  card.innerHTML = `
-    <div class="review-top">
-      <div class="review-icon" style="background: ${entry.cls.color};">${entry.cls.sym}</div>
-      <div class="review-move-title">${entry.san} — ${entry.cls.label}</div>
-    </div>
-    <div class="review-explain">${entry.explain}</div>
-    ${hintNote}
-  `;
-}
-
-function renderStats() {
-  const counts = {};
-  Object.keys(CLASSIFICATIONS).forEach(k => counts[k] = 0);
-  history.forEach(h => { if (h.cls) counts[h.cls.key]++; });
-  document.getElementById('statsGrid').innerHTML = Object.values(CLASSIFICATIONS).map(c => `
-    <div class="stat-item">
-      <span class="stat-label"><span class="stat-dot" style="background:${c.color}"></span>${c.sym}</span>
-      <strong>${counts[c.key]}</strong>
-    </div>
-  `).join('');
-}
-
-function onSquareClick(r, c) {
-  if (viewIndex >= 0 && viewIndex < history.length - 1) { viewIndex = -1; renderBoard(); return; }
-  const targetMove = legalTargets.filter(m => m.tr === r && m.tc === c);
-  if (targetMove.length > 0) {
-    if (targetMove.length > 1 && targetMove[0].promo) openPromo(targetMove);
-    else executeMoveInstant(targetMove[0]);
+  const tMoves=targets.filter(m=>m.tr===r&&m.tc===c);
+  if(tMoves.length){
+    if(tMoves.length>1&&tMoves[0].promo) openPromo(tMoves);
+    else doMove(tMoves[0]);
     return;
   }
-  const p = state.board[r][c];
-  if (p && p.color === state.turn) {
-    selectedSq = { r, c };
-    legalTargets = getLegalMoves(state).filter(m => m.fr === r && m.fc === c);
-  } else {
-    selectedSq = null;
-    legalTargets = [];
-  }
-  renderBoard();
+  const p=state.board[r][c];
+  if(p&&p.color===state.turn){ selected={r,c}; targets=legalMoves(state).filter(m=>m.fr===r&&m.fc===c); }
+  else { selected=null; targets=[]; }
+  render();
 }
 
-function openPromo(moves) {
-  const overlay = document.getElementById('promoOverlay');
-  const box = document.getElementById('promoBox');
-  box.innerHTML = '';
-  const color = state.turn;
-  ['q','r','b','n'].forEach(pr => {
-    const btn = document.createElement('button');
-    btn.className = 'promo-btn';
-    btn.innerHTML = PIECE_SVG[color + pr.toUpperCase()];
-    btn.onclick = () => {
-      overlay.classList.remove('open');
-      const mv = moves.find(m => m.promo === pr);
-      if (mv) executeMoveInstant(mv);
-    };
-    box.appendChild(btn);
+function doMove(m){
+  const uci=uciOf(m);
+  state=applyMove(state,m);
+  history.push({move:m,uci});
+  selected=null; targets=[]; hintUci=null;
+  render();
+}
+
+function openPromo(moves){
+  const ov=document.getElementById('promoOverlay'), box=document.getElementById('promoBox');
+  box.innerHTML='';
+  ['q','r','b','n'].forEach(pr=>{
+    const b=document.createElement('button'); b.className='promo-btn';
+    b.innerHTML=PIECE_SVG[state.turn+pr.toUpperCase()];
+    b.onclick=()=>{ ov.classList.remove('open'); const mv=moves.find(x=>x.promo===pr); if(mv) doMove(mv); };
+    box.appendChild(b);
   });
-  overlay.classList.add('open');
+  ov.classList.add('open');
 }
 
-// Instant move execution + background non-blocking evaluation
-function executeMoveInstant(move) {
-  hintMoveUci = null;
-  selectedSq = null;
-  legalTargets = [];
-
-  const beforeState = cloneState(state);
-  const moverColor = beforeState.turn;
-  const san = formatSan(beforeState, move);
-  const uci = uciOf(move);
-
-  state = applyMove(beforeState, move);
-  const afterState = cloneState(state);
-
-  playSound(isInCheck(afterState, afterState.turn) ? 'check' : (move.cap ? 'capture' : 'move'));
-
-  const uciSeq = [...history.map(h => h.uci), uci].join(' ');
-  const isBook = BOOK_SET.has(uciSeq);
-  const evalBefore = lastEvalCache;
-
-  const entry = {
-    stateBefore: beforeState,
-    stateAfter: afterState,
-    move, san, uci,
-    cls: isBook ? CLASSIFICATIONS.book : CLASSIFICATIONS.good,
-    explain: isBook ? 'Теоретический ход из дебютной книги.' : 'Оценка обновляется...'
-  };
-  history.push(entry);
-  viewIndex = -1;
-  renderBoard();
-
-  // Refine classification in background without blocking moves
-  const entryIdx = history.length - 1;
-  analyzeFast(afterState, 20).then((afterRes) => {
-    const evalAfter = afterRes.score;
-    lastEvalCache = evalAfter;
-    const { cls, explain } = classifyMove(isBook, moverColor, afterRes.bestMove, uci, evalBefore, evalAfter, move);
-    if (history[entryIdx]) {
-      history[entryIdx].cls = cls;
-      history[entryIdx].explain = explain;
-      renderBoard();
-    }
-  });
-}
-
-let hintBusy = false;
-document.getElementById('hintBtn').onclick = async () => {
-  if (hintBusy) return;
-  const bs = currentBoardState();
-  const legals = getLegalMoves(bs);
-  if (!legals.length) return;
-  hintBusy = true;
-  // Instant local hint first so there is zero waiting
-  const instant = quickFallbackBestMove(bs);
-  hintMoveUci = instant.bestMove || uciOf(legals[0]);
-  document.getElementById('thinkingText').textContent = 'SF...';
-  renderBoard();
-  const res = await analyzeFast(bs, 25);
-  if (res.bestMove) hintMoveUci = res.bestMove;
-  hintBusy = false;
-  document.getElementById('thinkingText').textContent = '';
-  renderBoard();
-};
-
-document.querySelectorAll('.side-selector .btn').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('.side-selector .btn').forEach(b => b.classList.remove('active'));
+// Build Chess.com-like palette
+const pal=document.getElementById('palette');
+const palItems=[];
+for(const col of ['w','b']) for(const tp of ['k','q','r','b','n','p']){
+  const btn=document.createElement('button');
+  btn.className='pal-btn'+(col==='b'?' dark-bg':'');
+  btn.innerHTML=PIECE_SVG[col+tp.toUpperCase()];
+  btn.onclick=()=>{
+    setupTool={color:col,type:tp,erase:false};
+    palItems.forEach(x=>x.classList.remove('active'));
     btn.classList.add('active');
-    playerSide = btn.dataset.side;
-    if (playerSide === 'b') flipped = true;
-    else if (playerSide === 'w') flipped = false;
-    renderBoard();
   };
-});
+  pal.appendChild(btn); palItems.push(btn);
+}
+palItems[5].classList.add('active');
 
-document.getElementById('newGameBtn').onclick = () => {
-  state = createInitialState();
-  history = [];
-  viewIndex = -1;
-  selectedSq = null;
-  legalTargets = [];
-  hintMoveUci = null;
-  lastEvalCache = 0;
-  renderBoard();
+function openApp(openSetup){
+  document.getElementById('hub').style.display='none';
+  document.getElementById('app').classList.add('active');
+  setupMode=openSetup;
+  document.getElementById('setupBox').classList.toggle('open',setupMode);
+  document.getElementById('modeTitle').textContent=setupMode?'Свободная расстановка':'Игра с самим собой';
+  render();
+}
+
+document.getElementById('enterSelfPlayBtn').onclick=()=>openApp(false);
+document.getElementById('enterSetupBtn').onclick=()=>openApp(true);
+document.getElementById('backHubBtn').onclick=()=>{ document.getElementById('app').classList.remove('active'); document.getElementById('hub').style.display='flex'; };
+document.getElementById('toggleSetupBtn').onclick=()=>{ setupMode=!setupMode; selected=null; targets=[]; document.getElementById('setupBox').classList.toggle('open',setupMode); document.getElementById('modeTitle').textContent=setupMode?'Свободная расстановка':'Игра с самим собой'; render(); };
+document.getElementById('toolErase').onclick=()=>{ setupTool.erase=true; palItems.forEach(x=>x.classList.remove('active')); };
+document.getElementById('toolStart').onclick=()=>{ state=startBoard(); history=[]; selected=null; targets=[]; render(); };
+document.getElementById('toolClear').onclick=()=>{ state.board=Array(8).fill(null).map(()=>Array(8).fill(null)); history=[]; selected=null; targets=[]; render(); };
+document.getElementById('turnWBtn').onclick=()=>{ state.turn='w'; render(); };
+document.getElementById('turnBBtn').onclick=()=>{ state.turn='b'; render(); };
+document.getElementById('applySetupBtn').onclick=()=>{ setupMode=false; history=[]; selected=null; targets=[]; document.getElementById('setupBox').classList.remove('open'); document.getElementById('modeTitle').textContent='Игра с самим собой'; render(); };
+
+document.getElementById('resetBtn').onclick=()=>{ state=startBoard(); history=[]; selected=null; targets=[]; hintUci=null; render(); };
+document.getElementById('undoBtn').onclick=()=>{ if(!history.length) return; history.pop(); state=startBoard(); for(const h of history) state=applyMove(state,h.move); selected=null; targets=[]; hintUci=null; render(); };
+document.getElementById('flipBtn').onclick=()=>{ flipped=!flipped; render(); };
+
+document.getElementById('hintBtn').onclick=()=>{
+  hintUci=quickHint(state);
+  render();
+  if(sfReady&&sf&&!sfCb){
+    const t=setTimeout(()=>{ sfCb=null; try{sf.postMessage('stop');}catch{} },80);
+    sfCb=(best)=>{ clearTimeout(t); if(best&&best!=='(none)'){ hintUci=best; render(); } };
+    sf.postMessage('position fen '+fenOf(state));
+    sf.postMessage('go movetime 30');
+  }
 };
 
-document.getElementById('undoBtn').onclick = () => {
-  if (!history.length) return;
-  history.pop();
-  state = history.length ? cloneState(history[history.length - 1].stateAfter) : createInitialState();
-  viewIndex = -1;
-  selectedSq = null;
-  legalTargets = [];
-  hintMoveUci = null;
-  renderBoard();
-};
-
-document.getElementById('flipBtn').onclick = () => { flipped = !flipped; renderBoard(); };
-
-initStockfish();
-renderBoard();
+initSF();
+render();
 </script>
 </body>
 </html>
