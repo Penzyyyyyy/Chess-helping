@@ -488,7 +488,7 @@
           <button class="btn" id="undoBtn">Назад</button>
           <button class="btn" id="flipBtn">Перевернуть</button>
         </div>
-        <button class="btn btn-hint" id="hintBtn">💡 Подсказка лучшего хода</button>
+        <button class="btn btn-hint" id="hintBtn">💡 Подсказка</button>
       </div>
 
       <div class="review-card" id="reviewCard">
@@ -934,7 +934,7 @@ function analyzeFast(s, movetime = 60) {
       sfPending = null;
       try { sfWorker.postMessage('stop'); } catch {}
       resolve(quickFallbackBestMove(s));
-    }, movetime + 140);
+    }, movetime + 45);
 
     sfLastEval = 0;
     sfLastBest = null;
@@ -1236,7 +1236,7 @@ function executeMoveInstant(move) {
 
   // Refine classification in background without blocking moves
   const entryIdx = history.length - 1;
-  analyzeFast(afterState, 50).then((afterRes) => {
+  analyzeFast(afterState, 20).then((afterRes) => {
     const evalAfter = afterRes.score;
     lastEvalCache = evalAfter;
     const { cls, explain } = classifyMove(isBook, moverColor, afterRes.bestMove, uci, evalBefore, evalAfter, move);
@@ -1248,13 +1248,21 @@ function executeMoveInstant(move) {
   });
 }
 
+let hintBusy = false;
 document.getElementById('hintBtn').onclick = async () => {
+  if (hintBusy) return;
   const bs = currentBoardState();
   const legals = getLegalMoves(bs);
   if (!legals.length) return;
-  document.getElementById('thinkingText').textContent = 'Подсказка...';
-  const res = await analyzeFast(bs, 70);
-  hintMoveUci = res.bestMove || uciOf(legals[0]);
+  hintBusy = true;
+  // Instant local hint first so there is zero waiting
+  const instant = quickFallbackBestMove(bs);
+  hintMoveUci = instant.bestMove || uciOf(legals[0]);
+  document.getElementById('thinkingText').textContent = 'SF...';
+  renderBoard();
+  const res = await analyzeFast(bs, 25);
+  if (res.bestMove) hintMoveUci = res.bestMove;
+  hintBusy = false;
   document.getElementById('thinkingText').textContent = '';
   renderBoard();
 };
