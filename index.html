@@ -341,7 +341,62 @@
       align-items: center;
       justify-content: center;
     }
-  </style>
+  
+    .piece-img {
+      position: absolute;
+      width: 88%;
+      height: 88%;
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 2;
+      will-change: transform;
+      transform: translate3d(0,0,0);
+    }
+    .tag-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin-left: 3px;
+      line-height: 1.3;
+    }
+    .tag-book { background: #a88764; color: #1b1612; }
+    .tag-brilliant { background: #1baca6; color: #ffffff; }
+    .tag-great { background: #2ecc71; color: #0e2416; }
+    .tag-best { background: #96bc4b; color: #142107; }
+    .tag-good { background: #5c8d3b; color: #ffffff; }
+    .tag-inaccuracy { background: #f0c15c; color: #241a03; }
+    .tag-mistake { background: #e67e22; color: #ffffff; }
+    .tag-blunder { background: #ca3431; color: #ffffff; }
+    .tag-mate { background: #8e44ad; color: #ffffff; }
+    .tag-draw { background: #7f8c8d; color: #ffffff; }
+    .theory-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .theory-title { font-weight: 800; color: #d8c3a5; }
+    .theory-moves { display: flex; flex-wrap: wrap; gap: 5px; }
+    .theory-chip {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .theory-chip:hover { border-color: #a88764; background: var(--bg-hover); }
+</style>
 </head>
 <body>
 
@@ -392,15 +447,9 @@
     </div>
 
     <div class="panel">
-      <div class="theme-box">
-        <div class="theme-field">
-          <span class="theme-label">Фигуры</span>
-          <select class="theme-select" id="pieceThemeSelect"></select>
-        </div>
-        <div class="theme-field">
-          <span class="theme-label">Доска</span>
-          <select class="theme-select" id="boardThemeSelect"></select>
-        </div>
+      <div class="theory-bar" id="theoryBar">
+        <div class="theory-title" id="theoryTitle">Теория: Стартовая позиция</div>
+        <div class="theory-moves" id="theoryMoves"></div>
       </div>
 
       <div class="eval-card" id="evalCard">
@@ -442,46 +491,271 @@
   </div>
 
 <script>
-const THEME_MANIFEST = {
-  boards: {
-    solid_green: { name: "Green (Solid)", url: null },
-    "9rdwe": { name: "Green", url: "https://assets-themes.chess.com/image/9rdwe/200.png" },
-    dark_wood: { name: "Wood", url: "https://images.chesscomfiles.com/chess-themes/boards/dark_wood/200.png" },
-    brown: { name: "Brown", url: "https://images.chesscomfiles.com/chess-themes/boards/brown/200.png" },
-    glass: { name: "Glass", url: "https://images.chesscomfiles.com/chess-themes/boards/glass/200.png" },
-    icy_sea: { name: "Icy Sea", url: "https://images.chesscomfiles.com/chess-themes/boards/icy_sea/200.png" },
-    marble: { name: "Marble", url: "https://images.chesscomfiles.com/chess-themes/boards/marble/200.png" },
-    purple: { name: "Purple", url: "https://images.chesscomfiles.com/chess-themes/boards/purple/200.png" },
-    blue: { name: "Dark Blue", url: "https://images.chesscomfiles.com/chess-themes/boards/blue/200.png" },
-    tournament: { name: "Tournament", url: "https://images.chesscomfiles.com/chess-themes/boards/tournament/200.png" }
-  },
-  pieces: {
-    classic: { name: "Classic", tpl: "https://images.chesscomfiles.com/chess-themes/pieces/classic/150/{name}.png" },
-    ejgfv: { name: "Neo", tpl: "https://assets-themes.chess.com/image/ejgfv/150/{name}.png" },
-    neo_wood: { name: "Neo-Wood", tpl: "https://images.chesscomfiles.com/chess-themes/pieces/neo_wood/150/{name}.png" },
-    club: { name: "Club", tpl: "https://images.chesscomfiles.com/chess-themes/pieces/club/150/{name}.png" },
-    modern: { name: "Modern", tpl: "https://images.chesscomfiles.com/chess-themes/pieces/modern/150/{name}.png" },
-    alpha: { name: "Alpha", tpl: "https://images.chesscomfiles.com/chess-themes/pieces/alpha/150/{name}.png" },
-    gothic: { name: "Gothic", tpl: "https://images.chesscomfiles.com/chess-themes/pieces/gothic/150/{name}.png" },
-    tournament: { name: "Tournament", tpl: "https://images.chesscomfiles.com/chess-themes/pieces/tournament/150/{name}.png" },
-    vintage: { name: "Vintage", tpl: "https://images.chesscomfiles.com/chess-themes/pieces/vintage/150/{name}.png" },
-    "3d_staunton": { name: "3D - Staunton", tpl: "https://images.chesscomfiles.com/chess-themes/pieces/3d_staunton/150/{name}.png" }
-  }
+const NEO_PIECES = {
+  wk: "https://assets-themes.chess.com/image/ejgfv/150/wk.png",
+  wq: "https://assets-themes.chess.com/image/ejgfv/150/wq.png",
+  wr: "https://assets-themes.chess.com/image/ejgfv/150/wr.png",
+  wb: "https://assets-themes.chess.com/image/ejgfv/150/wb.png",
+  wn: "https://assets-themes.chess.com/image/ejgfv/150/wn.png",
+  wp: "https://assets-themes.chess.com/image/ejgfv/150/wp.png",
+  bk: "https://assets-themes.chess.com/image/ejgfv/150/bk.png",
+  bq: "https://assets-themes.chess.com/image/ejgfv/150/bq.png",
+  br: "https://assets-themes.chess.com/image/ejgfv/150/br.png",
+  bb: "https://assets-themes.chess.com/image/ejgfv/150/bb.png",
+  bn: "https://assets-themes.chess.com/image/ejgfv/150/bn.png",
+  bp: "https://assets-themes.chess.com/image/ejgfv/150/bp.png"
 };
 
-let currentBoardTheme = "solid_green";
-let currentPieceTheme = "classic";
-
 function pieceUrl(color, type) {
-  const code = color + type; // wk, bq, etc.
-  const tpl = (THEME_MANIFEST.pieces[currentPieceTheme] || THEME_MANIFEST.pieces.classic).tpl;
-  return tpl.replace("{name}", code);
+  return NEO_PIECES[color + type] || NEO_PIECES.wp;
+}
+function pieceImgHtml(color, type) {
+  return `<img src="${pieceUrl(color, type)}" alt="${color}${type}" class="piece-img" decoding="async" loading="eager" referrerpolicy="no-referrer" />`;
 }
 
-function pieceImgHtml(color, type) {
-  const src = pieceUrl(color, type);
-  return `<img src="${src}" alt="${color}${type}" class="piece-img" loading="eager" referrerpolicy="no-referrer" />`;
-}
+// Расширенная книга дебютов / теоретических ходов (ключ = последовательность UCI через пробел)
+const THEORY_BOOK = {
+  "": {
+    name: "Стартовая позиция",
+    moves: [
+      { uci: "e2e4", san: "e4", desc: "Королевская пешка" },
+      { uci: "d2d4", san: "d4", desc: "Ферзевый гамбит / закрытые" },
+      { uci: "g1f3", san: "Nf3", desc: "Рети / гибкий дебют" },
+      { uci: "c2c4", san: "c4", desc: "Английское начало" }
+    ]
+  },
+  "e2e4": {
+    name: "После 1.e4",
+    moves: [
+      { uci: "e7e5", san: "e5", desc: "Открытый дебют" },
+      { uci: "c7c5", san: "c5", desc: "Сицилианская защита" },
+      { uci: "e7e6", san: "e6", desc: "Французская защита" },
+      { uci: "c7c6", san: "c6", desc: "Защита Каро-Канн" },
+      { uci: "d7d5", san: "d5", desc: "Скандинавская защита" },
+      { uci: "g8f6", san: "Nf6", desc: "Защита Алехина" },
+      { uci: "d7d6", san: "d6", desc: "Защита Пирца-Уфимцева" }
+    ]
+  },
+  "e2e4 e7e5": {
+    name: "Открытый дебют (1.e4 e5)",
+    moves: [
+      { uci: "g1f3", san: "Nf3", desc: "Развитие коня / атака e5" },
+      { uci: "f1c4", san: "Bc4", desc: "Итальянский стиль" },
+      { uci: "f2f4", san: "f4", desc: "Королевский гамбит" },
+      { uci: "b1c3", san: "Nc3", desc: "Венская партия" }
+    ]
+  },
+  "e2e4 e7e5 g1f3": {
+    name: "После 2.Nf3",
+    moves: [
+      { uci: "b8c6", san: "Nc6", desc: "Защита коня" },
+      { uci: "g8f6", san: "Nf6", desc: "Русская партия (Петрова)" },
+      { uci: "d7d6", san: "d6", desc: "Защита Филидора" }
+    ]
+  },
+  "e2e4 e7e5 g1f3 b8c6": {
+    name: "Испанская / Итальянская / Шотландская",
+    moves: [
+      { uci: "f1b5", san: "Bb5", desc: "Испанская партия (Руи Лопес)" },
+      { uci: "f1c4", san: "Bc4", desc: "Итальянская партия" },
+      { uci: "d2d4", san: "d4", desc: "Шотландская партия" },
+      { uci: "b1c3", san: "Nc3", desc: "Партия трёх/четырёх коней" }
+    ]
+  },
+  "e2e4 e7e5 g1f3 b8c6 f1b5": {
+    name: "Испанская партия (3.Bb5)",
+    moves: [
+      { uci: "a7a6", san: "a6", desc: "Морфи" },
+      { uci: "g8f6", san: "Nf6", desc: "Берлинская защита" },
+      { uci: "f8c5", san: "Bc5", desc: "Классическая защита" }
+    ]
+  },
+  "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6": {
+    name: "Испанская: Морфи",
+    moves: [
+      { uci: "b5a4", san: "Ba4", desc: "Главное продолжение" },
+      { uci: "f1c4", san: "Bc4", desc: "Разменный / отход на c4" }
+    ]
+  },
+  "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6": {
+    name: "Испанская: 4...Nf6",
+    moves: [
+      { uci: "e1g1", san: "O-O", desc: "Рокировка" },
+      { uci: "d2d4", san: "d4", desc: "Атака в центре" }
+    ]
+  },
+  "e2e4 e7e5 g1f3 b8c6 f1c4": {
+    name: "Итальянская партия (3.Bc4)",
+    moves: [
+      { uci: "f8c5", san: "Bc5", desc: "Тихая игра / Эванс" },
+      { uci: "g8f6", san: "Nf6", desc: "Защита двух коней" }
+    ]
+  },
+  "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5": {
+    name: "Итальянская: 3...Bc5",
+    moves: [
+      { uci: "c2c3", san: "c3", desc: "План d4" },
+      { uci: "b2b4", san: "b4", desc: "Гамбит Эванса" },
+      { uci: "d2d3", san: "d3", desc: "Тихая итальянская" }
+    ]
+  },
+  "e2e4 e7e5 g1f3 b8c6 d2d4": {
+    name: "Шотландская партия (3.d4)",
+    moves: [
+      { uci: "e5d4", san: "exd4", desc: "Взятие в центре" },
+      { uci: "f8c5", san: "Bc5", desc: "Шотландский гамбит" }
+    ]
+  },
+  "e2e4 e7e5 g1f3 g8f6": {
+    name: "Русская партия (Петрова)",
+    moves: [
+      { uci: "f3e5", san: "Nxe5", desc: "Взятие пешки" },
+      { uci: "d2d4", san: "d4", desc: "Контратака" }
+    ]
+  },
+  "e2e4 e7e5 f2f4": {
+    name: "Королевский гамбит",
+    moves: [
+      { uci: "e5f4", san: "exf4", desc: "Принятый королевский гамбит" },
+      { uci: "f8c5", san: "Bc5", desc: "Классический отказ" }
+    ]
+  },
+  "e2e4 c7c5": {
+    name: "Сицилианская защита",
+    moves: [
+      { uci: "g1f3", san: "Nf3", desc: "Открытая сицилианская" },
+      { uci: "b1c3", san: "Nc3", desc: "Закрытая сицилианская" },
+      { uci: "c2c3", san: "c3", desc: "Алапин" },
+      { uci: "f2f4", san: "f4", desc: "Гран-При / Мак-Доннелл" }
+    ]
+  },
+  "e2e4 c7c5 g1f3": {
+    name: "Сицилианская: выбор чёрных",
+    moves: [
+      { uci: "d7d6", san: "d6", desc: "Найдорф / Дракон / Классика" },
+      { uci: "b8c6", san: "Nc6", desc: "Классическая / Схевенинген" },
+      { uci: "e7e6", san: "e6", desc: "Тайманов / Кан / Схевенинген" }
+    ]
+  },
+  "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3": {
+    name: "Открытая сицилианская (5...Nf6)",
+    moves: [
+      { uci: "a7a6", san: "a6", desc: "Сицилианская Найдорфа" },
+      { uci: "g7g6", san: "g6", desc: "Дракон" },
+      { uci: "e7e6", san: "e6", desc: "Схевенинген" }
+    ]
+  },
+  "e2e4 e7e6": {
+    name: "Французская защита",
+    moves: [
+      { uci: "d2d4", san: "d4", desc: "Классический центр" },
+      { uci: "e4e5", san: "e5", desc: "Система продвижения" }
+    ]
+  },
+  "e2e4 e7e6 d2d4 d7d5": {
+    name: "Французская: 2...d5",
+    moves: [
+      { uci: "b1c3", san: "Nc3", desc: "Система Морфи / Винавер" },
+      { uci: "e4e5", san: "e5", desc: "Продвижение" },
+      { uci: "e4d5", san: "exd5", desc: "Разменная" }
+    ]
+  },
+  "e2e4 c7c6": {
+    name: "Защита Каро-Канн",
+    moves: [
+      { uci: "d2d4", san: "d4", desc: "Классический центр" },
+      { uci: "b1c3", san: "Nc3", desc: "Система двух коней" }
+    ]
+  },
+  "e2e4 c7c6 d2d4 d7d5": {
+    name: "Каро-Канн: 2...d5",
+    moves: [
+      { uci: "b1c3", san: "Nc3", desc: "Классическая" },
+      { uci: "e4e5", san: "e5", desc: "Коротков / Продвижение" },
+      { uci: "e4d5", san: "exd5", desc: "Разменная" }
+    ]
+  },
+  "e2e4 d7d5": {
+    name: "Скандинавская защита",
+    moves: [
+      { uci: "e4d5", san: "exd5", desc: "Взятие пешки" }
+    ]
+  },
+  "e2e4 g8f6": {
+    name: "Защита Алехина",
+    moves: [
+      { uci: "e4e5", san: "e5", desc: "Преследование коня" }
+    ]
+  },
+  "e2e4 d7d6": {
+    name: "Защита Пирца-Уфимцева",
+    moves: [
+      { uci: "d2d4", san: "d4", desc: "Классический центр" }
+    ]
+  },
+  "d2d4": {
+    name: "Закрытые дебюты после 1.d4",
+    moves: [
+      { uci: "d7d5", san: "d5", desc: "Ферзевый гамбит / Славянская" },
+      { uci: "g8f6", san: "Nf6", desc: "Индийские защиты" },
+      { uci: "f7f5", san: "f5", desc: "Голландская защита" }
+    ]
+  },
+  "d2d4 d7d5": {
+    name: "После 1...d5",
+    moves: [
+      { uci: "c2c4", san: "c4", desc: "Ферзевый гамбит" },
+      { uci: "g1f3", san: "Nf3", desc: "Колонков / Лондон" },
+      { uci: "c1f4", san: "Bf4", desc: "Лондонская система" }
+    ]
+  },
+  "d2d4 d7d5 c2c4": {
+    name: "Ферзевый гамбит (2.c4)",
+    moves: [
+      { uci: "e7e6", san: "e6", desc: "Отказанный ферзевый гамбит" },
+      { uci: "c7c6", san: "c6", desc: "Славянская защита" },
+      { uci: "d5c4", san: "dxc4", desc: "Принятый ферзевый гамбит" }
+    ]
+  },
+  "d2d4 g8f6": {
+    name: "Индийские защиты",
+    moves: [
+      { uci: "c2c4", san: "c4", desc: "Староиндийская / Немцовича / Грюнфельда" },
+      { uci: "c1f4", san: "Bf4", desc: "Лондонская система" },
+      { uci: "g1f3", san: "Nf3", desc: "Гибкое развитие" }
+    ]
+  },
+  "d2d4 g8f6 c2c4 g7g6": {
+    name: "Староиндийская / Грюнфельда",
+    moves: [
+      { uci: "b1c3", san: "Nc3", desc: "Классическая система" },
+      { uci: "g1f3", san: "Nf3", desc: "Фланкетто / Классика" }
+    ]
+  },
+  "d2d4 g8f6 c2c4 g7g6 b1c3 d7d5": {
+    name: "Защита Грюнфельда",
+    moves: [
+      { uci: "c4d5", san: "cxd5", desc: "Разменный вариант" },
+      { uci: "g1f3", san: "Nf3", desc: "Закрытый вариант" }
+    ]
+  },
+  "g1f3": {
+    name: "Дебют Рети",
+    moves: [
+      { uci: "d7d5", san: "d5", desc: "Классический ответ" },
+      { uci: "g8f6", san: "Nf6", desc: "Симметричный ответ" },
+      { uci: "c7c5", san: "c5", desc: "Английский перехват" }
+    ]
+  },
+  "c2c4": {
+    name: "Английское начало",
+    moves: [
+      { uci: "e7e5", san: "e5", desc: "Обращённый сицилианский" },
+      { uci: "g8f6", san: "Nf6", desc: "Английская защита" },
+      { uci: "c7c5", san: "c5", desc: "Симметричный вариант" }
+    ]
+  }
+};
 
 const FILES = 'abcdefgh';
 const PIECE_VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
@@ -497,11 +771,9 @@ function startBoard() {
   }
   return { board:b, turn:'w', castling:{wK:true,wQ:true,bK:true,bQ:true}, ep:null };
 }
-
 function cloneState(s) {
   return { board:s.board.map(r=>r.map(p=>p?{...p}:null)), turn:s.turn, castling:{...s.castling}, ep:s.ep?{...s.ep}:null };
 }
-
 function inBounds(r,c){ return r>=0&&r<8&&c>=0&&c<8; }
 function sqName(r,c){ return FILES[c]+(8-r); }
 function uciOf(m){ return sqName(m.fr,m.fc)+sqName(m.tr,m.tc)+(m.promo||''); }
@@ -511,7 +783,6 @@ function findKing(s,color){
   for(let r=0;r<8;r++) for(let c=0;c<8;c++){ const p=s.board[r][c]; if(p&&p.color===color&&p.type==='k') return {r,c}; }
   return null;
 }
-
 function isAttacked(s,tr,tc,by){
   const pr = by==='w'?tr+1:tr-1;
   for(const dc of [-1,1]) if(inBounds(pr,tc+dc)){ const p=s.board[pr][tc+dc]; if(p&&p.color===by&&p.type==='p') return true; }
@@ -526,7 +797,6 @@ function isAttacked(s,tr,tc,by){
   }
   return false;
 }
-
 function isInCheck(s,color){ const k=findKing(s,color); return k?isAttacked(s,k.r,k.c,color==='w'?'b':'w'):false; }
 
 function pseudoMoves(s,color){
@@ -563,7 +833,6 @@ function pseudoMoves(s,color){
   }
   return res;
 }
-
 function applyMove(s,m){
   const ns=cloneState(s), p=ns.board[m.fr][m.fc];
   ns.board[m.fr][m.fc]=null;
@@ -576,85 +845,14 @@ function applyMove(s,m){
   ns.turn=ns.turn==='w'?'b':'w';
   return ns;
 }
-
 function legalMoves(s){ return pseudoMoves(s,s.turn).filter(m=>!isInCheck(applyMove(s,m),s.turn)); }
-
 function materialScore(s){
   let v=0;
   for(let r=0;r<8;r++) for(let c=0;c<8;c++){ const p=s.board[r][c]; if(p) v+=(p.color==='w'?1:-1)*PIECE_VAL[p.type]; }
   return v;
 }
-
-function quickHint(s){
-  const ms=legalMoves(s); if(!ms.length) return null;
-  const maxW=s.turn==='w'; let best=ms[0], bestV=maxW?-1e9:1e9;
-  for(const m of ms){
-    const ns=applyMove(s,m);
-    let v=materialScore(ns);
-    if(isInCheck(ns,ns.turn)&&legalMoves(ns).length===0) return uciOf(m);
-    if(m.cap) v+=(maxW?1:-1)*PIECE_VAL[m.cap.type]*0.2;
-    if(maxW?v>bestV:v<bestV){ bestV=v; best=m; }
-  }
-  return uciOf(best);
-}
-
-function findMateInMoves(s, maxMoves = 3){
-  const side = s.turn;
-  function canMate(node, depthLeft, isSideTurn){
-    const ms = legalMoves(node);
-    const inChk = isInCheck(node, node.turn);
-    if(!ms.length){
-      if(inChk && node.turn !== side) return 0;
-      return null;
-    }
-    if(depthLeft <= 0) return null;
-
-    if(isSideTurn){
-      ms.sort((a,b)=>(b.cap?1:0)-(a.cap?1:0));
-      let bestPly = null;
-      for(const m of ms){
-        const ns = applyMove(node, m);
-        const sub = canMate(ns, depthLeft - 1, false);
-        if(sub !== null){
-          const ply = sub + 1;
-          if(bestPly === null || ply < bestPly) bestPly = ply;
-        }
-      }
-      return bestPly;
-    } else {
-      let worstPly = 0;
-      for(const m of ms){
-        const ns = applyMove(node, m);
-        const sub = canMate(ns, depthLeft - 1, true);
-        if(sub === null) return null;
-        if(sub + 1 > worstPly) worstPly = sub + 1;
-      }
-      return worstPly;
-    }
-  }
-
-  const ms = legalMoves(s);
-  if(!ms.length) return null;
-  let best = null;
-  for(const m of ms){
-    const ns = applyMove(s, m);
-    if(isInCheck(ns, ns.turn) && legalMoves(ns).length === 0){
-      return { moves: 1, uci: uciOf(m), side };
-    }
-    const sub = canMate(ns, maxMoves * 2 - 1, false);
-    if(sub !== null){
-      const movesCount = Math.ceil((sub + 1) / 2);
-      if(movesCount <= maxMoves && (!best || movesCount < best.moves)){
-        best = { moves: movesCount, uci: uciOf(m), side };
-      }
-    }
-  }
-  return best;
-}
-
 function positionStatus(s){
-  const ms = legalMoves(s);
-  const inChk = isInCheck(s, s.turn);
+  const ms=legalMoves(s), inChk=isInCheck(s,s.turn);
   if(!ms.length){
     if(inChk) return { type:'checkmate', text:`Мат! Победили ${s.turn==='w'?'чёрные':'белые'}` };
     return { type:'stalemate', text:'Пат (ничья)' };
@@ -662,23 +860,13 @@ function positionStatus(s){
   if(inChk) return { type:'check', text:`Шах ${s.turn==='w'?'белым':'чёрным'}` };
   return { type:'normal', text:s.turn==='w'?'Ход белых':'Ход чёрных' };
 }
-
-function classifyMoveText(before, after){
-  const st = positionStatus(after);
-  if(st.type==='checkmate') return { label:'Мат', tag:'#' };
-  if(st.type==='stalemate') return { label:'Пат', tag:'½' };
-  const diff = (materialScore(after) - materialScore(before)) * (before.turn==='w'?1:-1);
-  let base = 'Хороший ход';
-  if(diff >= 250) base = 'Отличный ход (выигрыш материала)';
-  else if(diff >= 60) base = 'Хороший ход (+материал)';
-  else if(diff <= -350) base = 'Зевок';
-  else if(diff <= -120) base = 'Ошибка';
-  else if(diff <= -45) base = 'Неточность';
-  if(st.type==='check') return { label:`Шах · ${base}`, tag:'+' };
-  return { label:base, tag:(diff>=0?'+':'')+(diff/100).toFixed(1) };
+function fenOf(s){
+  let f='';
+  for(let r=0;r<8;r++){ let e=0; for(let c=0;c<8;c++){ const p=s.board[r][c]; if(!p) e++; else{ if(e){f+=e;e=0;} f+=p.color==='w'?p.type.toUpperCase():p.type; } } if(e)f+=e; if(r<7)f+='/'; }
+  return `${f} ${s.turn} - - 0 1`;
 }
 
-let sf=null, sfReady=false, sfCb=null, sfBest=null;
+let sf=null, sfReady=false, sfCb=null;
 function initSF(){
   try{
     sf=new Worker('./stockfish-19-lite-single.js#./stockfish-19-lite-single.wasm');
@@ -686,16 +874,29 @@ function initSF(){
       const l=typeof e.data==='string'?e.data:'';
       if(l==='uciok') sf.postMessage('isready');
       else if(l==='readyok'){ sfReady=true; document.getElementById('sfDot').classList.add('on'); document.getElementById('sfLabel').textContent='SF 19'; }
-      else if(l.startsWith('bestmove ')){ sfBest=l.split(' ')[1]; if(sfCb){ const f=sfCb; sfCb=null; f(sfBest); } }
+      else if(l.startsWith('bestmove ')&&sfCb){ const f=sfCb; sfCb=null; f(l.split(' ')[1]); }
     };
     sf.postMessage('uci');
   }catch{}
 }
 
-function fenOf(s){
-  let f='';
-  for(let r=0;r<8;r++){ let e=0; for(let c=0;c<8;c++){ const p=s.board[r][c]; if(!p) e++; else{ if(e){f+=e;e=0;} f+=p.color==='w'?p.type.toUpperCase():p.type; } } if(e)f+=e; if(r<7)f+='/'; }
-  return `${f} ${s.turn} - - 0 1`;
+function getTheoryEntry(){
+  const key = history.map(h=>h.uci).join(' ');
+  return THEORY_BOOK[key] || null;
+}
+
+function badgeClass(tag){
+  if(tag==='📖') return 'tag-book';
+  if(tag==='!!') return 'tag-brilliant';
+  if(tag==='!') return 'tag-great';
+  if(tag==='★') return 'tag-best';
+  if(tag==='+') return 'tag-good';
+  if(tag==='?!') return 'tag-inaccuracy';
+  if(tag==='?') return 'tag-mistake';
+  if(tag==='??') return 'tag-blunder';
+  if(tag==='#') return 'tag-mate';
+  if(tag==='½') return 'tag-draw';
+  return 'tag-good';
 }
 
 let state = startBoard();
@@ -706,28 +907,6 @@ let hintUci = null;
 let setupMode = false;
 let setupTool = { color:'w', type:'p', erase:false };
 let lastEval = { label:'Оценка позиции', tag:'0.0', sub:'Готово к игре' };
-
-function applyBoardTheme(){
-  const wrap = document.getElementById('boardWrap');
-  const bTheme = THEME_MANIFEST.boards[currentBoardTheme] || THEME_MANIFEST.boards.solid_green;
-  if(bTheme.url){
-    wrap.style.backgroundImage = `url("${bTheme.url}")`;
-  } else {
-    wrap.style.backgroundImage = 'none';
-  }
-}
-
-function drawHintArrow(uci){
-  const svg = document.getElementById('arrowLayer');
-  svg.innerHTML = '';
-  const m = parseUci(uci);
-  if(!m) return;
-  const xy = (r,c)=>[ (flipped?7-c:c)*100+50, (flipped?7-r:r)*100+50 ];
-  const [x1,y1]=xy(m.fr,m.fc), [x2,y2]=xy(m.tr,m.tc);
-  const a=Math.atan2(y2-y1,x2-x1);
-  const sx=x1+Math.cos(a)*16, sy=y1+Math.sin(a)*16, tx=x2-Math.cos(a)*22, ty=y2-Math.sin(a)*22;
-  svg.innerHTML = `<defs><marker id="arr" markerWidth="4" markerHeight="4" refX="1.6" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="rgba(27,172,166,0.95)"/></marker></defs><line x1="${sx}" y1="${sy}" x2="${tx}" y2="${ty}" stroke="rgba(27,172,166,0.95)" stroke-width="9" stroke-linecap="round" marker-end="url(#arr)"/>`;
-}
 
 function ensureBoardPool(){
   const boardEl=document.getElementById('board');
@@ -747,33 +926,12 @@ function ensureBoardPool(){
 function drawHintArrow(uci){
   const svg=document.getElementById('arrowLayer');
   const m=parseUci(uci);
-  if(!m){ svg.innerHTML=''; return; }
+  if(!m){ if(svg.innerHTML) svg.innerHTML=''; return; }
   const xy=(r,c)=>[(flipped?7-c:c)*100+50,(flipped?7-r:r)*100+50];
   const [x1,y1]=xy(m.fr,m.fc),[x2,y2]=xy(m.tr,m.tc);
   const a=Math.atan2(y2-y1,x2-x1);
   const sx=x1+Math.cos(a)*16,sy=y1+Math.sin(a)*16,tx=x2-Math.cos(a)*22,ty=y2-Math.sin(a)*22;
   svg.innerHTML=`<defs><marker id="arr" markerWidth="4" markerHeight="4" refX="1.6" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="rgba(27,172,166,0.95)"/></marker></defs><line x1="${sx}" y1="${sy}" x2="${tx}" y2="${ty}" stroke="rgba(27,172,166,0.95)" stroke-width="9" stroke-linecap="round" marker-end="url(#arr)"/>`;
-}
-
-let mateTimer=null, mateSeq=0;
-function scheduleMateCheck(){
-  clearTimeout(mateTimer);
-  const banner=document.getElementById('mateBanner');
-  const st=positionStatus(state);
-  if(setupMode || st.type!=='normal'){ banner.classList.remove('show'); return; }
-  const seq=++mateSeq;
-  mateTimer=setTimeout(()=>{
-    if(seq!==mateSeq) return;
-    const mate=findMateInMoves(state,3);
-    if(seq!==mateSeq) return;
-    if(mate){
-      const who=mate.side==='w'?'Белые':'Чёрные';
-      banner.textContent=`⚡ ${who}: мат в ${mate.moves} ${mate.moves===1?'ход':mate.moves<5?'хода':'ходов'} (ход ${mate.uci})`;
-      banner.classList.add('show');
-    } else {
-      banner.classList.remove('show');
-    }
-  }, 45);
 }
 
 let rafId=null;
@@ -784,8 +942,6 @@ function requestRender(){
 
 function renderNow(){
   ensureBoardPool();
-  applyBoardTheme();
-  const hasBoardImg=Boolean((THEME_MANIFEST.boards[currentBoardTheme]||{}).url);
   const boardEl=document.getElementById('board');
   const last=history.length?history[history.length-1].move:null;
   const st=positionStatus(state);
@@ -798,7 +954,7 @@ function renderNow(){
     const r=flipped?7-dr:dr, c=flipped?7-dc:dc;
     const isLight=(r+c)%2===0;
     const sq=boardEl.children[idx++];
-    let cls='sq '+(isLight?'light':'dark')+(hasBoardImg?'':' solid');
+    let cls='sq '+(isLight?'light':'dark')+' solid';
     if(!setupMode&&last&&((last.fr===r&&last.fc===c)||(last.tr===r&&last.tc===c))) cls+=' last';
     if(selected&&selected.r===r&&selected.c===c) cls+=' sel';
     if(chk&&chk.r===r&&chk.c===c) cls+=' check';
@@ -834,66 +990,106 @@ function renderNow(){
   document.getElementById('hintLabel').textContent=hintUci?`Подсказка: ${hintUci}`:'';
   drawHintArrow(hintUci);
 
+  const tTitle=document.getElementById('theoryTitle');
+  const tMoves=document.getElementById('theoryMoves');
+  const entry=getTheoryEntry();
+  if(!setupMode && entry){
+    tTitle.textContent=`Теория: ${entry.name}`;
+    tMoves.innerHTML=entry.moves.map(mv=>`<button class="theory-chip" data-uci="${mv.uci}" title="${mv.desc}">${mv.san}</button>`).join('');
+    tMoves.querySelectorAll('.theory-chip').forEach(btn=>{
+      btn.onclick=()=>{
+        const u=btn.dataset.uci;
+        const m=legalMoves(state).find(x=>uciOf(x)===u);
+        if(m) doMove(m);
+      };
+    });
+  } else {
+    tTitle.textContent='Теория: вне книги (свободная игра)';
+    tMoves.innerHTML='';
+  }
+
+  const evalTagEl=document.getElementById('evalTag');
   document.getElementById('evalTitle').textContent=lastEval.label;
-  document.getElementById('evalTag').textContent=lastEval.tag;
+  evalTagEl.textContent=lastEval.tag;
+  evalTagEl.className='tag-badge '+badgeClass(lastEval.tag);
   document.getElementById('evalSub').textContent=(st.type==='checkmate'||st.type==='stalemate')?st.text:lastEval.sub;
 
   const mb=document.getElementById('movesBox');
   if(!history.length) mb.textContent='Ходов пока нет';
-  else mb.innerHTML=history.map((h,i)=>(i%2===0?`<b>${i/2+1}.</b> `:'')+`${h.uci} <i>(${h.tag})</i> `).join('');
-
-  scheduleMateCheck();
+  else mb.innerHTML=history.map((h,i)=>(i%2===0?`<b>${i/2+1}.</b> `:'')+`${h.uci}<span class="tag-badge ${badgeClass(h.tag)}">${h.tag}</span> `).join('');
 }
-
 function render(){ requestRender(); }
 
-function evalFenCp(fen, cb){
-  const localCp=(s)=>{
-    const base=materialScore(s);
-    return s.turn==='w'?base:-base;
-  };
-  const fallback=localCp(state);
-  if(!sfReady||!sf){ cb(fallback,false); return; }
-  const done=(cp,isEngine)=>{
-    if(done.called) return;
-    done.called=true;
-    clearTimeout(tm);
-    cb(cp,isEngine);
-  };
-  const tm=setTimeout(()=>{ try{sf.postMessage('stop');}catch{} done(fallback,false); },160);
-  const prevOnMsg=sf.onmessage;
-  let lastCp=null;
-  sf.onmessage=(e)=>{
-    const l=typeof e.data==='string'?e.data:'';
-    const mCp=l.match(/\bscore cp (-?\d+)/);
-    const mMate=l.match(/\bscore mate (-?\d+)/);
-    if(mMate){ const mv=parseInt(mMate[1],10); lastCp=mv>0?10000-mv*50:-10000-mv*50; }
-    else if(mCp){ lastCp=parseInt(mCp[1],10); }
-    if(l.startsWith('bestmove ')){
-      sf.onmessage=prevOnMsg;
-      done(lastCp!==null?lastCp:fallback, lastCp!==null);
-    }
-  };
-  sf.postMessage('position fen '+fen);
-  sf.postMessage('go depth 8');
-}
-
-function classifyWithCp(beforeState, afterState, move, beforeCp, afterCpFromMoverSide){
+function classifyWithCp(beforeState, afterState, move, beforeCp, afterCpFromMoverSide, isBook){
   const st=positionStatus(afterState);
   if(st.type==='checkmate') return { label:'Мат', tag:'#' };
   if(st.type==='stalemate') return { label:'Пат', tag:'½' };
-  // afterCpFromMoverSide is from afterState.turn (opponent), so negate for mover
+  if(isBook) return { label:'Теоретический ход', tag:'📖' };
   const moverAfterCp=-afterCpFromMoverSide;
-  const loss=beforeCp-moverAfterCp; // >0 means mover lost centipawns
+  const loss=beforeCp-moverAfterCp;
   const sacCap=move.cap && (PIECE_VAL[move.cap.type] < PIECE_VAL[(beforeState.board[move.fr][move.fc]||{}).type||'p']);
   const isCheck=st.type==='check';
 
   if(loss<=0 && (sacCap || (isCheck && loss<=-80))) return { label:'Бриллиантовый ход', tag:'!!' };
-  if(loss<=15) return { label:'Лучший / сильный ход', tag:'★' };
+  if(loss<=0 && (isCheck || move.cap)) return { label:'Замечательный ход', tag:'!' };
+  if(loss<=15) return { label:'Лучший ход', tag:'★' };
   if(loss<=55) return { label:'Хороший ход', tag:'+' };
   if(loss<=120) return { label:'Неточность', tag:'?!' };
   if(loss<=260) return { label:'Ошибка', tag:'?' };
   return { label:'Зевок', tag:'??' };
+}
+
+function evalFenCp(fen, fallbackCp, cb){
+  if(!sfReady||!sf){ cb(fallbackCp); return; }
+  let done=false;
+  const tm=setTimeout(()=>{ if(done) return; done=true; try{sf.postMessage('stop');}catch{} cb(fallbackCp); },140);
+  const prev=sf.onmessage;
+  let lastCp=null;
+  sf.onmessage=(e)=>{
+    const l=typeof e.data==='string'?e.data:'';
+    const mMate=l.match(/\bscore mate (-?\d+)/);
+    const mCp=l.match(/\bscore cp (-?\d+)/);
+    if(mMate){ const mv=parseInt(mMate[1],10); lastCp=mv>0?10000-mv*50:-10000-mv*50; }
+    else if(mCp){ lastCp=parseInt(mCp[1],10); }
+    if(l.startsWith('bestmove ')&&!done){ done=true; clearTimeout(tm); sf.onmessage=prev; cb(lastCp!==null?lastCp:fallbackCp); }
+  };
+  sf.postMessage('position fen '+fen);
+  sf.postMessage('go depth 7');
+}
+
+function doMove(m){
+  const before=cloneState(state);
+  const prevKey=history.map(h=>h.uci).join(' ');
+  const prevEntry=THEORY_BOOK[prevKey];
+  const uci=uciOf(m);
+  const isBook=Boolean(prevEntry && prevEntry.moves.some(x=>x.uci===uci));
+  const beforeFen=fenOf(before);
+  const moveIdx=history.length;
+
+  state=applyMove(state,m);
+  const afterFen=fenOf(state);
+  const stAfter=positionStatus(state);
+
+  const initTag=stAfter.type==='checkmate'?'#':stAfter.type==='stalemate'?'½':(isBook?'📖':'+');
+  const initLabel=stAfter.type==='checkmate'?'Мат':stAfter.type==='stalemate'?'Пат':(isBook?'Теоретический ход':'Хороший ход');
+  history.push({move:m,uci,tag:initTag});
+  lastEval={ label:`${uci} — ${initLabel}`, tag:initTag, sub:stAfter.text };
+  selected=null; targets=[]; hintUci=null;
+  render();
+
+  if(stAfter.type==='checkmate'||stAfter.type==='stalemate') return;
+  const fallbackBefore=(materialScore(before))*(before.turn==='w'?1:-1);
+  const fallbackAfter=(materialScore(state))*(state.turn==='w'?1:-1);
+  evalFenCp(beforeFen,fallbackBefore,(beforeCp)=>{
+    evalFenCp(afterFen,fallbackAfter,(afterCp)=>{
+      const info=classifyWithCp(before,state,m,beforeCp,afterCp,isBook);
+      if(history[moveIdx]){
+        history[moveIdx].tag=info.tag;
+        lastEval={ label:`${uci} — ${info.label}`, tag:info.tag, sub:`Оценка: ${(afterCp>=0?'+':'')+(afterCp/100).toFixed(1)}` };
+        render();
+      }
+    });
+  });
 }
 
 function onSqClick(r,c){
@@ -902,7 +1098,7 @@ function onSqClick(r,c){
     else state.board[r][c]={color:setupTool.color,type:setupTool.type};
     hintUci=null;
     const st=positionStatus(state);
-    lastEval={ label:st.type==='checkmate'?'Мат':st.type==='stalemate'?'Пат':st.type==='check'?'Шах':'Расстановка', tag:st.type==='checkmate'?'#':st.type==='stalemate'?'½':st.type==='check'?'+':'✎', sub:'Отредактируйте позицию и нажмите «Играть с этой позиции»' };
+    lastEval={ label:st.type==='checkmate'?'Мат':st.type==='stalemate'?'Пат':st.type==='check'?'Шах':'Расстановка', tag:st.type==='checkmate'?'#':st.type==='stalemate'?'½':st.type==='check'?'+':'📖', sub:'Отредактируйте позицию и нажмите «Играть с этой позиции»' };
     render();
     return;
   }
@@ -916,34 +1112,6 @@ function onSqClick(r,c){
   if(p&&p.color===state.turn){ selected={r,c}; targets=legalMoves(state).filter(m=>m.fr===r&&m.fc===c); }
   else { selected=null; targets=[]; }
   render();
-}
-
-function doMove(m){
-  const before=cloneState(state);
-  const beforeFen=fenOf(before);
-  const uci=uciOf(m);
-  const moveIdx=history.length;
-  state=applyMove(state,m);
-  const afterFen=fenOf(state);
-  const stAfter=positionStatus(state);
-
-  const quick=classifyMoveText(before,state);
-  history.push({move:m,uci,tag:quick.tag});
-  lastEval={ label:`${uci} — ${quick.label}`, tag:quick.tag, sub:stAfter.text };
-  selected=null; targets=[]; hintUci=null;
-  render();
-
-  if(stAfter.type==='checkmate'||stAfter.type==='stalemate') return;
-  evalFenCp(beforeFen,(beforeCp)=>{
-    evalFenCp(afterFen,(afterCp)=>{
-      const info=classifyWithCp(before,state,m,beforeCp,afterCp);
-      if(history[moveIdx]){
-        history[moveIdx].tag=info.tag;
-        lastEval={ label:`${uci} — ${info.label}`, tag:info.tag, sub:`Оценка: ${(afterCp>=0?'+':'')+(afterCp/100).toFixed(1)}` };
-        render();
-      }
-    });
-  });
 }
 
 function openPromo(moves){
@@ -966,28 +1134,11 @@ function buildPalette(){
     const btn=document.createElement('button');
     btn.className='pal-btn'+(col==='b'?' dark-bg':'');
     btn.innerHTML=pieceImgHtml(col,tp);
-    btn.onclick=()=>{
-      setupTool={color:col,type:tp,erase:false};
-      palItems.forEach(x=>x.classList.remove('active'));
-      btn.classList.add('active');
-    };
+    btn.onclick=()=>{ setupTool={color:col,type:tp,erase:false}; palItems.forEach(x=>x.classList.remove('active')); btn.classList.add('active'); };
     pal.appendChild(btn); palItems.push(btn);
   }
   if(palItems[5]) palItems[5].classList.add('active');
   window._palItems=palItems;
-}
-
-function initThemeSelectors(){
-  const pSel=document.getElementById('pieceThemeSelect');
-  const bSel=document.getElementById('boardThemeSelect');
-  Object.entries(THEME_MANIFEST.pieces).forEach(([k,v])=>{
-    const o=document.createElement('option'); o.value=k; o.textContent=v.name; if(k===currentPieceTheme) o.selected=true; pSel.appendChild(o);
-  });
-  Object.entries(THEME_MANIFEST.boards).forEach(([k,v])=>{
-    const o=document.createElement('option'); o.value=k; o.textContent=v.name; if(k===currentBoardTheme) o.selected=true; bSel.appendChild(o);
-  });
-  pSel.onchange=()=>{ currentPieceTheme=pSel.value; buildPalette(); render(); };
-  bSel.onchange=()=>{ currentBoardTheme=bSel.value; render(); };
 }
 
 function openApp(openSetup){
@@ -1004,19 +1155,19 @@ document.getElementById('enterSetupBtn').onclick=()=>openApp(true);
 document.getElementById('backHubBtn').onclick=()=>{ document.getElementById('app').classList.remove('active'); document.getElementById('hub').style.display='flex'; };
 document.getElementById('toggleSetupBtn').onclick=()=>{ setupMode=!setupMode; selected=null; targets=[]; document.getElementById('setupBox').classList.toggle('open',setupMode); document.getElementById('modeTitle').textContent=setupMode?'Свободная расстановка':'Игра с самим собой'; render(); };
 document.getElementById('toolErase').onclick=()=>{ setupTool.erase=true; (window._palItems||[]).forEach(x=>x.classList.remove('active')); };
-document.getElementById('toolStart').onclick=()=>{ state=startBoard(); history=[]; selected=null; targets=[]; lastEval={label:'Оценка позиции',tag:'0.0',sub:'Стартовая позиция'}; render(); };
-document.getElementById('toolClear').onclick=()=>{ state.board=Array(8).fill(null).map(()=>Array(8).fill(null)); history=[]; selected=null; targets=[]; lastEval={label:'Пустая доска',tag:'0.0',sub:'Расставьте фигуры'}; render(); };
+document.getElementById('toolStart').onclick=()=>{ state=startBoard(); history=[]; selected=null; targets=[]; lastEval={label:'Оценка позиции',tag:'+',sub:'Стартовая позиция'}; render(); };
+document.getElementById('toolClear').onclick=()=>{ state.board=Array(8).fill(null).map(()=>Array(8).fill(null)); history=[]; selected=null; targets=[]; lastEval={label:'Пустая доска',tag:'+',sub:'Расставьте фигуры'}; render(); };
 document.getElementById('turnWBtn').onclick=()=>{ state.turn='w'; render(); };
 document.getElementById('turnBBtn').onclick=()=>{ state.turn='b'; render(); };
-document.getElementById('applySetupBtn').onclick=()=>{ setupMode=false; history=[]; selected=null; targets=[]; document.getElementById('setupBox').classList.remove('open'); document.getElementById('modeTitle').textContent='Игра с самим собой'; lastEval={label:'Позиция готова',tag:'=',sub:'Делайте ходы'}; render(); };
+document.getElementById('applySetupBtn').onclick=()=>{ setupMode=false; history=[]; selected=null; targets=[]; document.getElementById('setupBox').classList.remove('open'); document.getElementById('modeTitle').textContent='Игра с самим собой'; lastEval={label:'Позиция готова',tag:'+',sub:'Делайте ходы'}; render(); };
 
-document.getElementById('resetBtn').onclick=()=>{ state=startBoard(); history=[]; selected=null; targets=[]; hintUci=null; lastEval={label:'Оценка позиции',tag:'0.0',sub:'Готово к игре'}; render(); };
+document.getElementById('resetBtn').onclick=()=>{ state=startBoard(); history=[]; selected=null; targets=[]; hintUci=null; lastEval={label:'Оценка позиции',tag:'+',sub:'Готово к игре'}; render(); };
 document.getElementById('undoBtn').onclick=()=>{ if(!history.length) return; history.pop(); state=startBoard(); for(const h of history) state=applyMove(state,h.move); selected=null; targets=[]; hintUci=null; render(); };
 document.getElementById('flipBtn').onclick=()=>{ flipped=!flipped; render(); };
 
 document.getElementById('hintBtn').onclick=()=>{
-  hintUci=quickHint(state);
-  render();
+  const entry=getTheoryEntry();
+  if(entry&&entry.moves.length){ hintUci=entry.moves[0].uci; render(); }
   if(sfReady&&sf&&!sfCb){
     const t=setTimeout(()=>{ sfCb=null; try{sf.postMessage('stop');}catch{} },80);
     sfCb=(best)=>{ clearTimeout(t); if(best&&best!=='(none)'){ hintUci=best; render(); } };
@@ -1025,7 +1176,6 @@ document.getElementById('hintBtn').onclick=()=>{
   }
 };
 
-initThemeSelectors();
 buildPalette();
 initSF();
 render();
