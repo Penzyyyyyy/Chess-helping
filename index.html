@@ -531,6 +531,10 @@
         <button class="btn btn-primary" id="applySetupBtn">Играть с этой позиции</button>
       </div>
 
+      <div class="row-2">
+        <button class="btn" id="copyFenBtn" style="padding:6px 8px;font-size:12px;">Копировать FEN</button>
+        <button class="btn" id="copyPgnBtn" style="padding:6px 8px;font-size:12px;">Копировать PGN</button>
+      </div>
       <div class="moves-box" id="movesBox">Ходов пока нет</div>
     </div>
   </div>
@@ -659,12 +663,48 @@ function startBoard() {
     b[0][c] = { color:'b', type:back[c] };
     b[1][c] = { color:'b', type:'p' };
     b[6][c] = { color:'w', type:'p' };
-    b[7][c] = { color:'w', type:back[c] };
+    b[7][c] = { color:'w', type:'k' };
   }
-  return { board:b, turn:'w', castling:{wK:true,wQ:true,bK:true,bQ:true}, ep:null };
+  b[7][0] = { color:'w', type:'r' };
+  b[7][1] = { color:'w', type:'n' };
+  b[7][2] = { color:'w', type:'b' };
+  b[7][3] = { color:'w', type:'q' };
+  b[7][4] = { color:'w', type:'k' };
+  b[7][5] = { color:'w', type:'b' };
+  b[7][6] = { color:'w', type:'n' };
+  b[7][7] = { color:'w', type:'r' };
+  return {
+    board: b,
+    turn: 'w',
+    castling: { wK:true, wQ:true, bK:true, bQ:true },
+    ep: null,
+    halfmove: 0,
+    fullmove: 1
+  };
 }
 function cloneState(s) {
-  return { board:s.board.map(r=>r.map(p=>p?{...p}:null)), turn:s.turn, castling:{...s.castling}, ep:s.ep?{...s.ep}:null };
+  return {
+    board: s.board.map(r => r.map(p => p ? { ...p } : null)),
+    turn: s.turn,
+    castling: { ...s.castling },
+    ep: s.ep ? { ...s.ep } : null,
+    halfmove: s.halfmove ?? 0,
+    fullmove: s.fullmove ?? 1
+  };
+}
+function inferCastlingFromBoard(board) {
+  const c = { wK:false, wQ:false, bK:false, bQ:false };
+  const wk = board[7][4];
+  if (wk && wk.color === 'w' && wk.type === 'k') {
+    if (board[7][7]?.color === 'w' && board[7][7]?.type === 'r') c.wK = true;
+    if (board[7][0]?.color === 'w' && board[7][0]?.type === 'r') c.wQ = true;
+  }
+  const bk = board[0][4];
+  if (bk && bk.color === 'b' && bk.type === 'k') {
+    if (board[0][7]?.color === 'b' && board[0][7]?.type === 'r') c.bK = true;
+    if (board[0][0]?.color === 'b' && board[0][0]?.type === 'r') c.bQ = true;
+  }
+  return c;
 }
 function inBounds(r,c){ return r>=0&&r<8&&c>=0&&c<8; }
 function sqName(r,c){ return FILES[c]+(8-r); }
@@ -705,7 +745,10 @@ function pseudoMoves(s,color){
         const nc=c+dc; if(!inBounds(r1,nc)) continue;
         const t=s.board[r1][nc];
         if(t&&t.color!==color){ if(r1===prR) ['q','r','b','n'].forEach(pr=>res.push({fr:r,fc:c,tr:r1,tc:nc,promo:pr,cap:t})); else res.push({fr:r,fc:c,tr:r1,tc:nc,cap:t}); }
-        else if(s.ep&&s.ep.r===r1&&s.ep.c===nc) res.push({fr:r,fc:c,tr:r1,tc:nc,epCap:true,cap:s.board[r][nc]});
+        else if(s.ep&&s.ep.r===r1&&s.ep.c===nc){
+          const capP=s.board[r][nc];
+          if(capP&&capP.color!==color&&capP.type==='p') res.push({fr:r,fc:c,tr:r1,tc:nc,epCap:true,cap:capP});
+        }
       }
     } else if(p.type==='n'){
       for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]){
@@ -718,8 +761,10 @@ function pseudoMoves(s,color){
       for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){ if(!dr&&!dc) continue; const nr=r+dr,nc=c+dc; if(!inBounds(nr,nc)) continue; const t=s.board[nr][nc]; if(!t||t.color!==color) res.push({fr:r,fc:c,tr:nr,tc:nc,cap:t}); }
       const opp=color==='w'?'b':'w', row=color==='w'?7:0;
       if(r===row&&c===4&&!isAttacked(s,row,4,opp)){
-        if(s.castling[color+'K']&&!s.board[row][5]&&!s.board[row][6]&&!isAttacked(s,row,5,opp)&&!isAttacked(s,row,6,opp)) res.push({fr:row,fc:4,tr:row,tc:6,castle:'K'});
-        if(s.castling[color+'Q']&&!s.board[row][3]&&!s.board[row][2]&&!s.board[row][1]&&!isAttacked(s,row,3,opp)&&!isAttacked(s,row,2,opp)) res.push({fr:row,fc:4,tr:row,tc:2,castle:'Q'});
+        const rkK=s.board[row][7];
+        if(s.castling[color+'K']&&rkK&&rkK.color===color&&rkK.type==='r'&&!s.board[row][5]&&!s.board[row][6]&&!isAttacked(s,row,5,opp)&&!isAttacked(s,row,6,opp)) res.push({fr:row,fc:4,tr:row,tc:6,castle:'K'});
+        const rkQ=s.board[row][0];
+        if(s.castling[color+'Q']&&rkQ&&rkQ.color===color&&rkQ.type==='r'&&!s.board[row][3]&&!s.board[row][2]&&!s.board[row][1]&&!isAttacked(s,row,3,opp)&&!isAttacked(s,row,2,opp)) res.push({fr:row,fc:4,tr:row,tc:2,castle:'Q'});
       }
     }
   }
@@ -727,17 +772,79 @@ function pseudoMoves(s,color){
 }
 function applyMove(s,m){
   const ns=cloneState(s), p=ns.board[m.fr][m.fc];
+  const prevTurn=s.turn;
+  const isCapture=Boolean(m.cap || m.epCap);
   ns.board[m.fr][m.fc]=null;
   if(m.epCap) ns.board[m.fr][m.tc]=null;
   if(m.castle==='K'){ ns.board[m.tr][5]=ns.board[m.tr][7]; ns.board[m.tr][7]=null; }
   if(m.castle==='Q'){ ns.board[m.tr][3]=ns.board[m.tr][0]; ns.board[m.tr][0]=null; }
   ns.board[m.tr][m.tc]=m.promo?{color:p.color,type:m.promo}:p;
-  if(p.type==='k'){ ns.castling[p.color+'K']=false; ns.castling[p.color+'Q']=false; }
+
+  if(p.type==='k'){
+    ns.castling[p.color+'K']=false;
+    ns.castling[p.color+'Q']=false;
+  }
+  if(p.type==='r'){
+    if(p.color==='w'&&m.fr===7&&m.fc===7) ns.castling.wK=false;
+    if(p.color==='w'&&m.fr===7&&m.fc===0) ns.castling.wQ=false;
+    if(p.color==='b'&&m.fr===0&&m.fc===7) ns.castling.bK=false;
+    if(p.color==='b'&&m.fr===0&&m.fc===0) ns.castling.bQ=false;
+  }
+  if(m.tr===7&&m.tc===7) ns.castling.wK=false;
+  if(m.tr===7&&m.tc===0) ns.castling.wQ=false;
+  if(m.tr===0&&m.tc===7) ns.castling.bK=false;
+  if(m.tr===0&&m.tc===0) ns.castling.bQ=false;
+
   ns.ep=m.dbl?{r:(m.fr+m.tr)/2,c:m.fc}:null;
-  ns.turn=ns.turn==='w'?'b':'w';
+  ns.halfmove=(p.type==='p'||isCapture)?0:(s.halfmove??0)+1;
+  ns.fullmove=(prevTurn==='b')?(s.fullmove??1)+1:(s.fullmove??1);
+  ns.turn=prevTurn==='w'?'b':'w';
   return ns;
 }
 function legalMoves(s){ return pseudoMoves(s,s.turn).filter(m=>!isInCheck(applyMove(s,m),s.turn)); }
+
+function toSan(beforeState, m){
+  if(m.castle==='K') {
+    const after=applyMove(beforeState,m), st=positionStatus(after);
+    return 'O-O'+(st.type==='checkmate'?'#':st.type==='check'?'+':'');
+  }
+  if(m.castle==='Q') {
+    const after=applyMove(beforeState,m), st=positionStatus(after);
+    return 'O-O-O'+(st.type==='checkmate'?'#':st.type==='check'?'+':'');
+  }
+  const p=beforeState.board[m.fr][m.fc];
+  const isCapture=Boolean(m.cap||m.epCap);
+  const dest=sqName(m.tr,m.tc);
+  let san='';
+  if(p.type==='p'){
+    if(isCapture) san+=FILES[m.fc]+'x'+dest;
+    else san+=dest;
+    if(m.promo) san+='='+m.promo.toUpperCase();
+  } else {
+    san+=p.type.toUpperCase();
+    const others=legalMoves(beforeState).filter(o=>
+      !(o.fr===m.fr&&o.fc===m.fc&&o.tr===m.tr&&o.tc===m.tc&&(o.promo||null)===(m.promo||null)) &&
+      beforeState.board[o.fr][o.fc]?.type===p.type &&
+      o.tr===m.tr && o.tc===m.tc
+    );
+    if(others.length){
+      const sameFile=others.some(o=>o.fc===m.fc);
+      const sameRank=others.some(o=>o.fr===m.fr);
+      if(!sameFile) san+=FILES[m.fc];
+      else if(!sameRank) san+=(8-m.fr);
+      else san+=sqName(m.fr,m.fc);
+    }
+    if(isCapture) san+='x';
+    san+=dest;
+    if(m.promo) san+='='+m.promo.toUpperCase();
+  }
+  const after=applyMove(beforeState,m);
+  const st=positionStatus(after);
+  if(st.type==='checkmate') san+='#';
+  else if(st.type==='check') san+='+';
+  return san;
+}
+
 function materialScore(s){
   let v=0;
   for(let r=0;r<8;r++) for(let c=0;c<8;c++){ const p=s.board[r][c]; if(p) v+=(p.color==='w'?1:-1)*PIECE_VAL[p.type]; }
@@ -755,7 +862,13 @@ function positionStatus(s){
 function fenOf(s){
   let f='';
   for(let r=0;r<8;r++){ let e=0; for(let c=0;c<8;c++){ const p=s.board[r][c]; if(!p) e++; else{ if(e){f+=e;e=0;} f+=p.color==='w'?p.type.toUpperCase():p.type; } } if(e)f+=e; if(r<7)f+='/'; }
-  return `${f} ${s.turn} - - 0 1`;
+  const c=s.castling||{};
+  let cast=(c.wK?'K':'')+(c.wQ?'Q':'')+(c.bK?'k':'')+(c.bQ?'q':'');
+  if(!cast) cast='-';
+  const epStr=s.ep?sqName(s.ep.r,s.ep.c):'-';
+  const hm=s.halfmove??0;
+  const fm=s.fullmove??1;
+  return `${f} ${s.turn} ${cast} ${epStr} ${hm} ${fm}`;
 }
 function isSquareAttackedBy(s,r,c,by){ return isAttacked(s,r,c,by); }
 
@@ -827,7 +940,7 @@ const EngineManager = {
     clearTimeout(this.watchdog);
     const cur = this.active;
     this.active = null;
-    if(cur && !cur.done){ cur.done = true; cur.resolve(result); }
+    if(cur && !cur.done){ cur.done = true; cur.resolve({ ...result, cancelled: Boolean(cur.cancelled) }); }
     this.pump();
   },
 
@@ -842,10 +955,23 @@ const EngineManager = {
     }
   },
 
-  run(fen, cmd, timeoutMs, multipv = 1){
+  cancelPending(){
+    while(this.queue.length){
+      const item = this.queue.shift();
+      if(!item.done){ item.done = true; item.resolve({ best:null, cp:null, secondCp:null, cancelled:true }); }
+    }
+    if(this.active && !this.active.done){
+      this.active.cancelled = true;
+      try{ this.sf && this.sf.postMessage('stop'); }catch{}
+    }
+  },
+  run(fen, cmd, timeoutMs, multipv = 1, epoch = gameEpoch){
     return new Promise((resolve)=>{
-      const job = { fen, cmd, timeoutMs, multipv, lastCp:null, pvCp:{}, done:false, resolve };
-      if(this.queue.length > 6) this.queue.shift();
+      const job = { fen, cmd, timeoutMs, multipv, epoch, cancelled:false, lastCp:null, pvCp:{}, done:false, resolve };
+      if(this.queue.length > 4) {
+        const dropped = this.queue.shift();
+        if(dropped && !dropped.done){ dropped.done = true; dropped.resolve({ best:null, cp:null, secondCp:null, cancelled:true }); }
+      }
       this.queue.push(job);
       this.pump();
     });
@@ -894,8 +1020,11 @@ function tintClass(key){
   return map[key] || 'tint-good';
 }
 
-let state = startBoard();
+let baseState = startBoard();
+let state = cloneState(baseState);
 let history = [];
+let gameEpoch = 0;
+let viewIndex = -1; // -1 = live end
 let selected = null, targets = [];
 let playerSide = 'w'; // 'w' или 'b' — за кого играет пользователь
 let flipped = false;
@@ -1047,7 +1176,30 @@ function renderNow(){
 
   const mb=document.getElementById('movesBox');
   if(!history.length) mb.textContent='Ходов пока нет';
-  else mb.innerHTML=history.map((h,i)=>(i%2===0?`<b>${i/2+1}.</b> `:'')+`${h.uci}<span class="tag-badge ${badgeClass(h.key)}">${h.tag}</span> `).join('');
+  else {
+    const parts=[];
+    for(let i=0;i<history.length;i++){
+      const h=history[i];
+      const moveNum=Math.floor(i/2)+1;
+      const prefix=(i%2===0)?`<b>${moveNum}.</b> `:(i===0?'<b>1...</b> ':'');
+      const activeStyle=(viewIndex===i)?'style="background:var(--bg-hover);border-radius:4px;padding:1px 4px;cursor:pointer;"':'style="cursor:pointer;"';
+      parts.push(`${prefix}<span class="mv-item" data-idx="${i}" ${activeStyle}>${h.san||h.uci}<span class="tag-badge ${badgeClass(h.key)}">${h.tag}</span></span> `);
+    }
+    mb.innerHTML=parts.join('');
+    mb.querySelectorAll('.mv-item').forEach(el=>{
+      el.onclick=()=>{
+        const idx=parseInt(el.dataset.idx,10);
+        viewIndex=(viewIndex===history.length-1)?-1:idx;
+        if(viewIndex===history.length-1) viewIndex=-1;
+        state=cloneState(baseState);
+        const limit=(viewIndex===-1)?history.length:viewIndex+1;
+        for(let k=0;k<limit;k++) state=applyMove(state,history[k].move);
+        selected=null; targets=[]; hintUci=null;
+        render();
+      };
+    });
+    mb.scrollTop=mb.scrollHeight;
+  }
 }
 function render(){ requestRender(); }
 
@@ -1077,8 +1229,11 @@ function doMove(m){
     cpBefore:0, cpAfterMover:0, cpBestMover:0,
     isBook, isCheckmate:stAfter.type==='checkmate', isStalemate:stAfter.type==='stalemate'
   });
-  history.push({move:m,uci,tag:initInfo.tag,key:initInfo.key});
-  lastEval={ label:`${uci} — ${initInfo.label}`, tag:initInfo.tag, key:initInfo.key, sub:stAfter.text };
+  const san=toSan(before,m);
+  const epochAtMove=gameEpoch;
+  viewIndex=-1;
+  history.push({move:m,uci,san,tag:initInfo.tag,key:initInfo.key});
+  lastEval={ label:`${san} — ${initInfo.label}`, tag:initInfo.tag, key:initInfo.key, sub:stAfter.text };
   selected=null; targets=[]; hintUci=null;
   render();
 
@@ -1091,9 +1246,10 @@ function doMove(m){
   const fallbackAfter=materialScore(state)*(mover==='w'?1:-1);
 
   Promise.all([
-    EngineManager.run(beforeFen, 'go depth 6', 240, 2),
-    EngineManager.run(afterFen, 'go depth 6', 200, 1)
+    EngineManager.run(beforeFen, 'go depth 6', 240, 2, epochAtMove),
+    EngineManager.run(afterFen, 'go depth 6', 200, 1, epochAtMove)
   ]).then(([r1, r2])=>{
+    if(epochAtMove!==gameEpoch || r1?.cancelled || r2?.cancelled) return;
     const cpBefore = (r1 && r1.cp!==null) ? r1.cp : fallbackBefore;
     const secondBestCpMover = (r1 && r1.secondCp!==null) ? r1.secondCp : null;
     const cpAfterMover = (r2 && r2.cp!==null) ? -r2.cp : fallbackAfter;
@@ -1107,7 +1263,7 @@ function doMove(m){
       history[moveIdx].tag = info.tag;
       history[moveIdx].key = info.key;
       lastEval = {
-        label:`${uci} — ${info.label}`,
+        label:`${san} — ${info.label}`,
         tag:info.tag,
         key:info.key,
         sub:`EP: ${Math.round(centipawnsToWinChance(cpAfterMover)*100)}% · Оценка: ${(cpAfterMover>=0?'+':'')+(cpAfterMover/100).toFixed(1)}`
@@ -1196,16 +1352,39 @@ document.getElementById('enterSetupBtn').onclick=()=>openApp(true);
 document.getElementById('backHubBtn').onclick=()=>{ document.getElementById('app').classList.remove('active'); document.getElementById('hub').style.display='flex'; };
 document.getElementById('toggleSetupBtn').onclick=()=>{ setupMode=!setupMode; selected=null; targets=[]; document.getElementById('setupBox').classList.toggle('open',setupMode); document.getElementById('modeTitle').textContent=setupMode?'Свободная расстановка':'Игра с самим собой'; render(); };
 document.getElementById('toolErase').onclick=()=>{ setupTool.erase=true; (window._palItems||[]).forEach(x=>x.classList.remove('active')); };
-document.getElementById('toolStart').onclick=()=>{ state=startBoard(); history=[]; selected=null; targets=[]; lastEval={label:'Оценка позиции',tag:'✔',key:'good',sub:'Стартовая позиция'}; render(); };
-document.getElementById('toolClear').onclick=()=>{ state.board=Array(8).fill(null).map(()=>Array(8).fill(null)); history=[]; selected=null; targets=[]; lastEval={label:'Пустая доска',tag:'✔',key:'good',sub:'Расставьте фигуры'}; render(); };
+document.getElementById('toolStart').onclick=()=>{ gameEpoch++; EngineManager.cancelPending(); baseState=startBoard(); state=cloneState(baseState); history=[]; viewIndex=-1; selected=null; targets=[]; lastEval={label:'Оценка позиции',tag:'✔',key:'good',sub:'Стартовая позиция'}; render(); };
+document.getElementById('toolClear').onclick=()=>{ gameEpoch++; EngineManager.cancelPending(); baseState={board:Array(8).fill(null).map(()=>Array(8).fill(null)),turn:'w',castling:{wK:false,wQ:false,bK:false,bQ:false},ep:null,halfmove:0,fullmove:1}; state=cloneState(baseState); history=[]; viewIndex=-1; selected=null; targets=[]; lastEval={label:'Пустая доска',tag:'✔',key:'good',sub:'Расставьте фигуры'}; render(); };
 document.getElementById('turnWBtn').onclick=()=>{ state.turn='w'; render(); };
 document.getElementById('turnBBtn').onclick=()=>{ state.turn='b'; render(); };
 document.getElementById('sideWBtn').onclick=()=>setPlayerSide('w', true);
 document.getElementById('sideBBtn').onclick=()=>setPlayerSide('b', true);
-document.getElementById('applySetupBtn').onclick=()=>{ setupMode=false; history=[]; selected=null; targets=[]; document.getElementById('setupBox').classList.remove('open'); document.getElementById('modeTitle').textContent='Игра с самим собой'; lastEval={label:'Позиция готова',tag:'✔',key:'good',sub:'Делайте ходы'}; render(); };
+document.getElementById('applySetupBtn').onclick=()=>{ gameEpoch++; EngineManager.cancelPending(); state.castling=inferCastlingFromBoard(state.board); state.ep=null; state.halfmove=0; state.fullmove=1; baseState=cloneState(state); history=[]; viewIndex=-1; setupMode=false; selected=null; targets=[]; document.getElementById('setupBox').classList.remove('open'); document.getElementById('modeTitle').textContent='Игра с самим собой'; lastEval={label:'Позиция готова',tag:'✔',key:'good',sub:'Делайте ходы'}; render(); };
 
-document.getElementById('resetBtn').onclick=()=>{ state=startBoard(); history=[]; selected=null; targets=[]; hintUci=null; lastEval={label:'Оценка позиции',tag:'✔',key:'good',sub:'Готово к игре'}; render(); };
-document.getElementById('undoBtn').onclick=()=>{ if(!history.length) return; history.pop(); state=startBoard(); for(const h of history) state=applyMove(state,h.move); selected=null; targets=[]; hintUci=null; render(); };
+document.getElementById('resetBtn').onclick=()=>{ gameEpoch++; EngineManager.cancelPending(); baseState=startBoard(); state=cloneState(baseState); history=[]; viewIndex=-1; selected=null; targets=[]; hintUci=null; lastEval={label:'Оценка позиции',tag:'✔',key:'good',sub:'Готово к игре'}; render(); };
+document.getElementById('undoBtn').onclick=()=>{ if(!history.length) return; gameEpoch++; EngineManager.cancelPending(); history.pop(); viewIndex=-1; state=cloneState(baseState); for(const h of history) state=applyMove(state,h.move); selected=null; targets=[]; hintUci=null; render(); };
+
+document.getElementById('copyFenBtn').onclick=()=>{
+  const fen=fenOf(state);
+  navigator.clipboard?.writeText(fen).catch(()=>{});
+  lastEval={label:'FEN скопирован',tag:'✔',key:'good',sub:fen};
+  render();
+};
+document.getElementById('copyPgnBtn').onclick=()=>{
+  const lines=[];
+  const startFen=fenOf(baseState);
+  const stdFen='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  if(startFen!==stdFen){ lines.push(`[FEN "${startFen}"]`); lines.push(''); }
+  let moveStr='';
+  for(let i=0;i<history.length;i++){
+    if(i%2===0) moveStr+=`${Math.floor(i/2)+1}. `;
+    moveStr+=(history[i].san||history[i].uci)+' ';
+  }
+  lines.push(moveStr.trim());
+  const pgn=lines.join('\n');
+  navigator.clipboard?.writeText(pgn).catch(()=>{});
+  lastEval={label:'PGN скопирован',tag:'✔',key:'good',sub:pgn||'Партия пуста'};
+  render();
+};
 document.getElementById('flipBtn').onclick=()=>{ flipped=!flipped; render(); };
 
 document.getElementById('hintBtn').onclick=()=>{
