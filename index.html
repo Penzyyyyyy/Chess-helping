@@ -15,8 +15,6 @@
       --text-muted: #989795;
       --sq-light: #ebecd0;
       --sq-dark: #739552;
-      --sq-last-light: #f5f682;
-      --sq-last-dark: #b9ca43;
       --accent: #81b64c;
       --accent-hover: #96bc4b;
     }
@@ -107,7 +105,18 @@
       overflow: hidden;
       box-shadow: 0 8px 24px rgba(0,0,0,0.45);
       user-select: none;
+      transition: box-shadow 240ms ease;
     }
+    .board-wrap.anim-check {
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.92), 0 0 26px rgba(239, 68, 68, 0.65);
+    }
+    .board-wrap.anim-mate {
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.96), 0 0 34px rgba(142, 68, 173, 0.8);
+    }
+    .board-wrap.anim-draw {
+      box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.9), 0 0 24px rgba(148, 163, 184, 0.5);
+    }
+
     .board {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
@@ -124,79 +133,81 @@
     }
     .sq.light.solid { background: var(--sq-light); }
     .sq.dark.solid { background: var(--sq-dark); }
-    .sq.last.light { background: rgba(245, 246, 130, 0.72); }
-    .sq.last.dark { background: rgba(185, 202, 67, 0.72); }
 
-    /* Полупрозрачная подсветка клеток хода цветом оценки */
+    /* Яркая полупрозрачная окраска клеток последнего хода цветом оценки */
     .eval-tint {
       position: absolute;
       inset: 0;
       pointer-events: none;
       z-index: 1;
-      opacity: 0.42;
+      opacity: 0.60;
+      mix-blend-mode: multiply;
       transition: background-color 180ms ease;
     }
-    .tint-book { background: #a88764; }
+    .tint-book      { background: #a88764; }
     .tint-brilliant { background: #1baca6; }
-    .tint-great { background: #2ecc71; }
-    .tint-best { background: #96bc4b; }
-    .tint-good { background: #5c8d3b; }
-    .tint-inaccuracy { background: #f0c15c; }
-    .tint-mistake { background: #e67e22; }
-    .tint-blunder { background: #ca3431; }
-    .tint-mate { background: #8e44ad; }
-    .tint-draw { background: #7f8c8d; }
+    .tint-great     { background: #2ecc71; }
+    .tint-best      { background: #96bc4b; }
+    .tint-excellent { background: #76b852; }
+    .tint-good      { background: #5c8d3b; }
+    .tint-inaccuracy{ background: #f0c15c; }
+    .tint-mistake   { background: #e67e22; }
+    .tint-missed    { background: #d946ef; }
+    .tint-blunder   { background: #ca3431; }
+    .tint-mate      { background: #8e44ad; }
+    .tint-draw      { background: #7f8c8d; }
 
     .sq.sel { box-shadow: inset 0 0 0 3px rgba(255, 255, 0, 0.92); }
 
     /* Анимации шаха, мата и пата */
     @keyframes checkPulse {
-      0%, 100% { box-shadow: inset 0 0 0 0 rgba(255, 59, 48, 0.0); background-color: rgba(255, 59, 48, 0.35); }
-      50% { box-shadow: inset 0 0 22px 6px rgba(255, 59, 48, 0.95); background-color: rgba(220, 38, 38, 0.78); }
+      0%, 100% { box-shadow: inset 0 0 0 0 rgba(255, 59, 48, 0.0); }
+      50%      { box-shadow: inset 0 0 26px 8px rgba(255, 38, 38, 0.98); }
     }
     @keyframes mateShake {
-      0%, 100% { transform: translate3d(0,0,0); box-shadow: inset 0 0 26px 8px rgba(168, 85, 247, 0.95); }
-      20% { transform: translate3d(-4px, 0, 0); }
-      40% { transform: translate3d(4px, 0, 0); }
-      60% { transform: translate3d(-3px, 0, 0); }
-      80% { transform: translate3d(3px, 0, 0); }
+      0%, 100% { transform: translate3d(0,0,0); }
+      18%      { transform: translate3d(-5px, 0, 0); }
+      36%      { transform: translate3d(5px, 0, 0); }
+      54%      { transform: translate3d(-4px, 0, 0); }
+      72%      { transform: translate3d(4px, 0, 0); }
+      90%      { transform: translate3d(-2px, 0, 0); }
     }
     @keyframes stalemateWave {
-      0%, 100% { box-shadow: inset 0 0 0 2px rgba(148, 163, 184, 0.45); background-color: rgba(100, 116, 139, 0.25); }
-      50% { box-shadow: inset 0 0 18px 5px rgba(203, 213, 225, 0.85); background-color: rgba(148, 163, 184, 0.55); }
+      0%, 100% { box-shadow: inset 0 0 0 2px rgba(203, 213, 225, 0.45); }
+      50%      { box-shadow: inset 0 0 22px 6px rgba(226, 232, 240, 0.9); }
     }
-    .sq.check { animation: checkPulse 0.95s ease-in-out infinite; }
-    .sq.checkmate { animation: mateShake 0.65s ease-in-out 2, checkPulse 1.2s ease-in-out infinite; }
-    .sq.stalemate { animation: stalemateWave 1.6s ease-in-out infinite; }
+    .sq.check     { animation: checkPulse 0.9s ease-in-out infinite; background-color: rgba(220, 38, 38, 0.55) !important; }
+    .sq.checkmate { animation: mateShake 0.6s ease-in-out 2, checkPulse 1.1s ease-in-out infinite; background-color: rgba(142, 68, 173, 0.68) !important; }
+    .sq.stalemate { animation: stalemateWave 1.5s ease-in-out infinite; background-color: rgba(148, 163, 184, 0.45) !important; }
 
     .board-banner-anim {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      z-index: 10;
+      z-index: 12;
       display: none;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.08) 70%);
+      background: radial-gradient(circle, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.05) 72%);
     }
     .board-banner-anim.show { display: flex; }
     .board-banner-pill {
-      padding: 10px 18px;
+      padding: 11px 20px;
       border-radius: 999px;
       font-size: 16px;
       font-weight: 900;
       letter-spacing: 0.4px;
       color: #fff;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.55);
-      animation: popBadge 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      animation: popBadge 0.42s cubic-bezier(0.2, 1.35, 0.4, 1) both;
     }
     @keyframes popBadge {
-      0% { transform: scale(0.5); opacity: 0; }
+      0%   { transform: scale(0.5); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
-    .pill-check { background: rgba(220, 38, 38, 0.92); }
-    .pill-mate { background: rgba(142, 68, 173, 0.95); }
-    .pill-draw { background: rgba(100, 116, 139, 0.95); }
+    .pill-check { background: rgba(220, 38, 38, 0.95); }
+    .pill-mate  { background: rgba(142, 68, 173, 0.96); }
+    .pill-draw  { background: rgba(100, 116, 139, 0.96); }
 
     .coord {
       position: absolute;
@@ -332,16 +343,18 @@
       margin-left: 3px;
       line-height: 1.3;
     }
-    .tag-book { background: #a88764; color: #1b1612; }
-    .tag-brilliant { background: #1baca6; color: #ffffff; }
-    .tag-great { background: #2ecc71; color: #0e2416; }
-    .tag-best { background: #96bc4b; color: #142107; }
-    .tag-good { background: #5c8d3b; color: #ffffff; }
+    .tag-book       { background: #a88764; color: #1b1612; }
+    .tag-brilliant  { background: #1baca6; color: #ffffff; }
+    .tag-great      { background: #2ecc71; color: #0e2416; }
+    .tag-best       { background: #96bc4b; color: #142107; }
+    .tag-excellent  { background: #76b852; color: #102006; }
+    .tag-good       { background: #5c8d3b; color: #ffffff; }
     .tag-inaccuracy { background: #f0c15c; color: #241a03; }
-    .tag-mistake { background: #e67e22; color: #ffffff; }
-    .tag-blunder { background: #ca3431; color: #ffffff; }
-    .tag-mate { background: #8e44ad; color: #ffffff; }
-    .tag-draw { background: #7f8c8d; color: #ffffff; }
+    .tag-mistake    { background: #e67e22; color: #ffffff; }
+    .tag-missed     { background: #d946ef; color: #ffffff; }
+    .tag-blunder    { background: #ca3431; color: #ffffff; }
+    .tag-mate       { background: #8e44ad; color: #ffffff; }
+    .tag-draw       { background: #7f8c8d; color: #ffffff; }
 
     .setup-box {
       display: none;
@@ -426,7 +439,7 @@
 
     <div class="mode-card">
       <div class="mode-name">1. Игра с самим собой</div>
-      <div class="mode-desc">Без авто-ходов бота, мгновенные ходы, надёжная подсказка и анимации шаха, мата и пата.</div>
+      <div class="mode-desc">Без авто-ходов бота, мгновенные ходы, надёжная подсказка, Expected Points оценка и анимации шаха, мата и пата.</div>
       <button class="btn btn-primary" id="enterSelfPlayBtn">Войти в игру</button>
     </div>
 
@@ -531,6 +544,7 @@ function pieceImgHtml(color, type) {
   return `<img src="${pieceUrl(color, type)}" alt="${color}${type}" class="piece-img" decoding="async" loading="eager" referrerpolicy="no-referrer" />`;
 }
 
+// Книга дебютов (сохранена как есть + основные ветки)
 const THEORY_BOOK = {
   "": { name: "Стартовая позиция", moves: [
     { uci: "e2e4", san: "e4", desc: "Королевская пешка" },
@@ -578,6 +592,55 @@ const THEORY_BOOK = {
 const FILES = 'abcdefgh';
 const PIECE_VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
 
+// Логистическая кривая Expected Points (Lichess/Chess.com)
+function centipawnsToWinChance(cp) {
+  const winPercent = 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
+  return winPercent / 100.0;
+}
+
+function classifyMoveEP({
+  cpBefore,
+  cpAfterMover,
+  cpBestMover,
+  isBook = false,
+  isCheckmate = false,
+  isStalemate = false,
+  isSacrifice = false,
+  secondBestCpMover = null
+}) {
+  if (isCheckmate) return { label: "Мат", tag: "#", key: "mate" };
+  if (isStalemate) return { label: "Пат", tag: "½", key: "draw" };
+  if (isBook) return { label: "Book (По книге)", tag: "📖", key: "book" };
+
+  const winBefore = centipawnsToWinChance(cpBefore);
+  const winBest = centipawnsToWinChance(cpBestMover);
+  const winAfter = centipawnsToWinChance(cpAfterMover);
+  const winLoss = Math.max(0.0, winBest - winAfter);
+
+  if (winLoss <= 0.005) {
+    if (isSacrifice && winBefore < 0.85 && winAfter >= 0.45) {
+      return { label: "Brilliant (Блестящий)", tag: "!!", key: "brilliant" };
+    }
+    if (secondBestCpMover !== null && Number.isFinite(secondBestCpMover)) {
+      const winSecond = centipawnsToWinChance(secondBestCpMover);
+      if ((winBest - winSecond) >= 0.15) {
+        return { label: "Great (Отличный)", tag: "!", key: "great" };
+      }
+    }
+    return { label: "Best (Лучший)", tag: "★", key: "best" };
+  }
+
+  if (winLoss <= 0.02) return { label: "Excellent (Сильный)", tag: "👍", key: "excellent" };
+  if (winLoss <= 0.05) return { label: "Good (Хороший)", tag: "✔", key: "good" };
+  if (winLoss <= 0.10) return { label: "Inaccuracy (Неточность)", tag: "?!", key: "inaccuracy" };
+  if (winLoss <= 0.20) return { label: "Mistake (Ошибка)", tag: "?", key: "mistake" };
+
+  if (winBest >= 0.85 && winAfter <= 0.60) {
+    return { label: "Missed Win (Упущенный выигрыш)", tag: "❌", key: "missed" };
+  }
+  return { label: "Blunder (Зевок)", tag: "??", key: "blunder" };
+}
+
 function startBoard() {
   const b = Array(8).fill(null).map(() => Array(8).fill(null));
   const back = ['r','n','b','q','k','b','n','r'];
@@ -585,7 +648,7 @@ function startBoard() {
     b[0][c] = { color:'b', type:back[c] };
     b[1][c] = { color:'b', type:'p' };
     b[6][c] = { color:'w', type:'p' };
-    b[7][c] = { color:'w', type:back[c] };
+    b[7][c] = { color:'w', type:'back'[0] === 'b' ? 'r' : back[c] };
   }
   return { board:b, turn:'w', castling:{wK:true,wQ:true,bK:true,bQ:true}, ep:null };
 }
@@ -683,6 +746,7 @@ function fenOf(s){
   for(let r=0;r<8;r++){ let e=0; for(let c=0;c<8;c++){ const p=s.board[r][c]; if(!p) e++; else{ if(e){f+=e;e=0;} f+=p.color==='w'?p.type.toUpperCase():p.type; } } if(e)f+=e; if(r<7)f+='/'; }
   return `${f} ${s.turn} - - 0 1`;
 }
+function isSquareAttackedBy(s,r,c,by){ return isAttacked(s,r,c,by); }
 
 function quickHint(s){
   const ms=legalMoves(s); if(!ms.length) return null;
@@ -697,7 +761,7 @@ function quickHint(s){
   return uciOf(best);
 }
 
-// Надёжный менеджер Stockfish с очередью и авто-сбросом зависаний
+// Надёжный менеджер Stockfish с поддержкой MultiPV (для secondBestCp)
 const EngineManager = {
   sf: null,
   ready: false,
@@ -723,12 +787,22 @@ const EngineManager = {
           this.pump();
         } else if(l.startsWith('bestmove ')){
           const best = l.split(' ')[1];
-          this.finishActive({ best, cp: this.active?this.active.lastCp:null });
+          const cur = this.active;
+          const cp1 = cur && cur.pvCp[1] !== undefined ? cur.pvCp[1] : (cur ? cur.lastCp : null);
+          const cp2 = cur && cur.pvCp[2] !== undefined ? cur.pvCp[2] : null;
+          this.finishActive({ best, cp: cp1, secondCp: cp2 });
         } else if(this.active){
+          const pvMatch = l.match(/\bmultipv (\d+)/);
+          const pvIdx = pvMatch ? parseInt(pvMatch[1], 10) : 1;
           const mMate = l.match(/\bscore mate (-?\d+)/);
           const mCp = l.match(/\bscore cp (-?\d+)/);
-          if(mMate){ const mv=parseInt(mMate[1],10); this.active.lastCp = mv>0?10000-mv*50:-10000-mv*50; }
-          else if(mCp){ this.active.lastCp = parseInt(mCp[1],10); }
+          let val = null;
+          if(mMate){ const mv=parseInt(mMate[1],10); val = mv>0?10000-mv*50:-10000-mv*50; }
+          else if(mCp){ val = parseInt(mCp[1],10); }
+          if(val !== null){
+            this.active.lastCp = val;
+            this.active.pvCp[pvIdx] = val;
+          }
         }
       };
       w.onerror = ()=>{ this.ready = false; this.flushWithFallback(); };
@@ -750,16 +824,16 @@ const EngineManager = {
     clearTimeout(this.watchdog);
     const cur = this.active;
     this.active = null;
-    if(cur && !cur.done){ cur.done = true; cur.resolve({ best:null, cp:null }); }
+    if(cur && !cur.done){ cur.done = true; cur.resolve({ best:null, cp:null, secondCp:null }); }
     while(this.queue.length){
       const item = this.queue.shift();
-      if(!item.done){ item.done = true; item.resolve({ best:null, cp:null }); }
+      if(!item.done){ item.done = true; item.resolve({ best:null, cp:null, secondCp:null }); }
     }
   },
 
-  run(fen, cmd, timeoutMs){
+  run(fen, cmd, timeoutMs, multipv = 1){
     return new Promise((resolve)=>{
-      const job = { fen, cmd, timeoutMs, lastCp:null, done:false, resolve };
+      const job = { fen, cmd, timeoutMs, multipv, lastCp:null, pvCp:{}, done:false, resolve };
       if(this.queue.length > 6) this.queue.shift();
       this.queue.push(job);
       this.pump();
@@ -773,44 +847,40 @@ const EngineManager = {
     this.active = job;
     try{
       this.sf.postMessage('stop');
+      this.sf.postMessage('setoption name MultiPV value ' + (job.multipv || 1));
       this.sf.postMessage('position fen ' + job.fen);
       this.sf.postMessage(job.cmd);
     }catch{
-      this.finishActive({ best:null, cp:null });
+      this.finishActive({ best:null, cp:null, secondCp:null });
       return;
     }
     this.watchdog = setTimeout(()=>{
       try{ this.sf.postMessage('stop'); }catch{}
-      this.finishActive({ best:null, cp:job.lastCp });
-    }, job.timeoutMs || 260);
+      const cur = this.active;
+      const cp1 = cur && cur.pvCp[1] !== undefined ? cur.pvCp[1] : (cur ? cur.lastCp : null);
+      const cp2 = cur && cur.pvCp[2] !== undefined ? cur.pvCp[2] : null;
+      this.finishActive({ best:null, cp:cp1, secondCp:cp2 });
+    }, job.timeoutMs || 280);
   }
 };
 
-function badgeClass(tag){
-  if(tag==='📖') return 'tag-book';
-  if(tag==='!!') return 'tag-brilliant';
-  if(tag==='!') return 'tag-great';
-  if(tag==='★') return 'tag-best';
-  if(tag==='+') return 'tag-good';
-  if(tag==='?!') return 'tag-inaccuracy';
-  if(tag==='?') return 'tag-mistake';
-  if(tag==='??') return 'tag-blunder';
-  if(tag==='#') return 'tag-mate';
-  if(tag==='½') return 'tag-draw';
-  return 'tag-good';
+function badgeClass(key){
+  const map = {
+    book:'tag-book', brilliant:'tag-brilliant', great:'tag-great', best:'tag-best',
+    excellent:'tag-excellent', good:'tag-good', inaccuracy:'tag-inaccuracy',
+    mistake:'tag-mistake', missed:'tag-missed', blunder:'tag-blunder',
+    mate:'tag-mate', draw:'tag-draw'
+  };
+  return map[key] || 'tag-good';
 }
-function tintClass(tag){
-  if(tag==='📖') return 'tint-book';
-  if(tag==='!!') return 'tint-brilliant';
-  if(tag==='!') return 'tint-great';
-  if(tag==='★') return 'tint-best';
-  if(tag==='+') return 'tint-good';
-  if(tag==='?!') return 'tint-inaccuracy';
-  if(tag==='?') return 'tint-mistake';
-  if(tag==='??') return 'tint-blunder';
-  if(tag==='#') return 'tint-mate';
-  if(tag==='½') return 'tint-draw';
-  return 'tint-good';
+function tintClass(key){
+  const map = {
+    book:'tint-book', brilliant:'tint-brilliant', great:'tint-great', best:'tint-best',
+    excellent:'tint-excellent', good:'tint-good', inaccuracy:'tint-inaccuracy',
+    mistake:'tint-mistake', missed:'tint-missed', blunder:'tint-blunder',
+    mate:'tint-mate', draw:'tint-draw'
+  };
+  return map[key] || 'tint-good';
 }
 
 let state = startBoard();
@@ -820,7 +890,7 @@ let flipped = false;
 let hintUci = null;
 let setupMode = false;
 let setupTool = { color:'w', type:'p', erase:false };
-let lastEval = { label:'Оценка позиции', tag:'0.0', sub:'Готово к игре' };
+let lastEval = { label:'Оценка позиции', tag:'0.0', key:'good', sub:'Готово к игре' };
 let animTimer = null;
 
 function getTheoryEntry(){
@@ -864,7 +934,7 @@ function triggerStatusAnim(type, text){
   wrap.classList.remove('show');
   void wrap.offsetWidth;
   wrap.classList.add('show');
-  animTimer=setTimeout(()=>wrap.classList.remove('show'), type==='check'?1100:2400);
+  animTimer=setTimeout(()=>wrap.classList.remove('show'), type==='check'?1200:2800);
 }
 
 let rafId=null;
@@ -876,13 +946,19 @@ function requestRender(){
 function renderNow(){
   ensureBoardPool();
   const boardEl=document.getElementById('board');
+  const boardWrap=document.getElementById('boardWrap');
   const lastEntry=history.length?history[history.length-1]:null;
   const last=lastEntry?lastEntry.move:null;
-  const lastTint=lastEntry?tintClass(lastEntry.tag):'tint-good';
+  const lastKey=lastEntry?lastEntry.key:'good';
   const st=positionStatus(state);
   const kingPos=(st.type==='check'||st.type==='checkmate')?findKing(state,state.turn):null;
   const targetMap=new Map();
   if(!setupMode) for(const m of targets) targetMap.set(m.tr*8+m.tc,m);
+
+  boardWrap.classList.remove('anim-check','anim-mate','anim-draw');
+  if(st.type==='check') boardWrap.classList.add('anim-check');
+  else if(st.type==='checkmate') boardWrap.classList.add('anim-mate');
+  else if(st.type==='stalemate') boardWrap.classList.add('anim-draw');
 
   let idx=0;
   for(let dr=0;dr<8;dr++) for(let dc=0;dc<8;dc++){
@@ -891,7 +967,6 @@ function renderNow(){
     const sq=boardEl.children[idx++];
     const isLastSq=!setupMode&&last&&((last.fr===r&&last.fc===c)||(last.tr===r&&last.tc===c));
     let cls='sq '+(isLight?'light':'dark')+' solid';
-    if(isLastSq) cls+=' last';
     if(selected&&selected.r===r&&selected.c===c) cls+=' sel';
     if(kingPos&&kingPos.r===r&&kingPos.c===c) cls+=(st.type==='checkmate'?' checkmate':' check');
     if(!kingPos&&st.type==='stalemate') cls+=' stalemate';
@@ -900,7 +975,7 @@ function renderNow(){
 
     const tint=sq.children[0], cr=sq.children[1], cf=sq.children[2], img=sq.children[3], mk=sq.children[4];
     if(isLastSq){
-      const tCls='eval-tint '+lastTint;
+      const tCls='eval-tint '+tintClass(lastKey);
       if(tint.className!==tCls) tint.className=tCls;
       if(tint.style.display!=='block') tint.style.display='block';
     } else if(tint.style.display!=='none'){
@@ -952,36 +1027,20 @@ function renderNow(){
   const evalTagEl=document.getElementById('evalTag');
   document.getElementById('evalTitle').textContent=lastEval.label;
   evalTagEl.textContent=lastEval.tag;
-  evalTagEl.className='tag-badge '+badgeClass(lastEval.tag);
+  evalTagEl.className='tag-badge '+badgeClass(lastEval.key);
   document.getElementById('evalSub').textContent=(st.type==='checkmate'||st.type==='stalemate')?st.text:lastEval.sub;
 
   const mb=document.getElementById('movesBox');
   if(!history.length) mb.textContent='Ходов пока нет';
-  else mb.innerHTML=history.map((h,i)=>(i%2===0?`<b>${i/2+1}.</b> `:'')+`${h.uci}<span class="tag-badge ${badgeClass(h.tag)}">${h.tag}</span> `).join('');
+  else mb.innerHTML=history.map((h,i)=>(i%2===0?`<b>${i/2+1}.</b> `:'')+`${h.uci}<span class="tag-badge ${badgeClass(h.key)}">${h.tag}</span> `).join('');
 }
 function render(){ requestRender(); }
 
-function classifyWithCp(beforeState, afterState, move, beforeCp, afterCpFromMoverSide, isBook){
-  const st=positionStatus(afterState);
-  if(st.type==='checkmate') return { label:'Мат', tag:'#' };
-  if(st.type==='stalemate') return { label:'Пат', tag:'½' };
-  if(isBook) return { label:'Теоретический ход', tag:'📖' };
-  const moverAfterCp=-afterCpFromMoverSide;
-  const loss=beforeCp-moverAfterCp;
-  const sacCap=move.cap && (PIECE_VAL[move.cap.type] < PIECE_VAL[(beforeState.board[move.fr][move.fc]||{}).type||'p']);
-  const isCheck=st.type==='check';
-
-  if(loss<=0 && (sacCap || (isCheck && loss<=-80))) return { label:'Бриллиантовый ход', tag:'!!' };
-  if(loss<=0 && (isCheck || move.cap)) return { label:'Замечательный ход', tag:'!' };
-  if(loss<=15) return { label:'Лучший ход', tag:'★' };
-  if(loss<=55) return { label:'Хороший ход', tag:'+' };
-  if(loss<=120) return { label:'Неточность', tag:'?!' };
-  if(loss<=260) return { label:'Ошибка', tag:'?' };
-  return { label:'Зевок', tag:'??' };
-}
-
 function doMove(m){
   const before=cloneState(state);
+  const mover=before.turn;
+  const opp=mover==='w'?'b':'w';
+  const movedPiece=before.board[m.fr][m.fc];
   const prevKey=history.map(h=>h.uci).join(' ');
   const prevEntry=THEORY_BOOK[prevKey];
   const uci=uciOf(m);
@@ -993,10 +1052,18 @@ function doMove(m){
   const afterFen=fenOf(state);
   const stAfter=positionStatus(state);
 
-  const initTag=stAfter.type==='checkmate'?'#':stAfter.type==='stalemate'?'½':(isBook?'📖':'+');
-  const initLabel=stAfter.type==='checkmate'?'Мат':stAfter.type==='stalemate'?'Пат':(isBook?'Теоретический ход':'Хороший ход');
-  history.push({move:m,uci,tag:initTag});
-  lastEval={ label:`${uci} — ${initLabel}`, tag:initTag, sub:stAfter.text };
+  const isSacrifice=Boolean(
+    movedPiece && movedPiece.type!=='p' && movedPiece.type!=='k' &&
+    (!m.cap || PIECE_VAL[m.cap.type] < PIECE_VAL[movedPiece.type]) &&
+    isSquareAttackedBy(state, m.tr, m.tc, opp)
+  );
+
+  const initInfo=classifyMoveEP({
+    cpBefore:0, cpAfterMover:0, cpBestMover:0,
+    isBook, isCheckmate:stAfter.type==='checkmate', isStalemate:stAfter.type==='stalemate'
+  });
+  history.push({move:m,uci,tag:initInfo.tag,key:initInfo.key});
+  lastEval={ label:`${uci} — ${initInfo.label}`, tag:initInfo.tag, key:initInfo.key, sub:stAfter.text };
   selected=null; targets=[]; hintUci=null;
   render();
 
@@ -1005,19 +1072,31 @@ function doMove(m){
   else if(stAfter.type==='check') triggerStatusAnim('check', 'ШАХ');
 
   if(stAfter.type==='checkmate'||stAfter.type==='stalemate') return;
-  const fallbackBefore=materialScore(before)*(before.turn==='w'?1:-1);
-  const fallbackAfter=materialScore(state)*(state.turn==='w'?1:-1);
+  const fallbackBefore=materialScore(before)*(mover==='w'?1:-1);
+  const fallbackAfter=materialScore(state)*(mover==='w'?1:-1);
 
   Promise.all([
-    EngineManager.run(beforeFen, 'go depth 6', 180),
-    EngineManager.run(afterFen, 'go depth 6', 180)
+    EngineManager.run(beforeFen, 'go depth 6', 240, 2),
+    EngineManager.run(afterFen, 'go depth 6', 200, 1)
   ]).then(([r1, r2])=>{
-    const beforeCp = (r1 && r1.cp!==null) ? r1.cp : fallbackBefore;
-    const afterCp = (r2 && r2.cp!==null) ? r2.cp : fallbackAfter;
-    const info = classifyWithCp(before, state, m, beforeCp, afterCp, isBook);
+    const cpBefore = (r1 && r1.cp!==null) ? r1.cp : fallbackBefore;
+    const secondBestCpMover = (r1 && r1.secondCp!==null) ? r1.secondCp : null;
+    const cpAfterMover = (r2 && r2.cp!==null) ? -r2.cp : fallbackAfter;
+    const cpBestMover = Math.max(cpBefore, cpAfterMover);
+
+    const info=classifyMoveEP({
+      cpBefore, cpAfterMover, cpBestMover,
+      isBook, isSacrifice, secondBestCpMover
+    });
     if(history[moveIdx]){
       history[moveIdx].tag = info.tag;
-      lastEval = { label:`${uci} — ${info.label}`, tag:info.tag, sub:`Оценка: ${(afterCp>=0?'+':'')+(afterCp/100).toFixed(1)}` };
+      history[moveIdx].key = info.key;
+      lastEval = {
+        label:`${uci} — ${info.label}`,
+        tag:info.tag,
+        key:info.key,
+        sub:`EP: ${Math.round(centipawnsToWinChance(cpAfterMover)*100)}% · Оценка: ${(cpAfterMover>=0?'+':'')+(cpAfterMover/100).toFixed(1)}`
+      };
       render();
     }
   });
@@ -1029,7 +1108,7 @@ function onSqClick(r,c){
     else state.board[r][c]={color:setupTool.color,type:setupTool.type};
     hintUci=null;
     const st=positionStatus(state);
-    lastEval={ label:st.type==='checkmate'?'Мат':st.type==='stalemate'?'Пат':st.type==='check'?'Шах':'Расстановка', tag:st.type==='checkmate'?'#':st.type==='stalemate'?'½':st.type==='check'?'+':'📖', sub:'Отредактируйте позицию и нажмите «Играть с этой позиции»' };
+    lastEval={ label:st.type==='checkmate'?'Мат':st.type==='stalemate'?'Пат':st.type==='check'?'Шах':'Расстановка', tag:st.type==='checkmate'?'#':st.type==='stalemate'?'½':st.type==='check'?'!':'📖', key:st.type==='checkmate'?'mate':st.type==='stalemate'?'draw':st.type==='check'?'great':'book', sub:'Отредактируйте позицию и нажмите «Играть с этой позиции»' };
     render();
     return;
   }
@@ -1086,13 +1165,13 @@ document.getElementById('enterSetupBtn').onclick=()=>openApp(true);
 document.getElementById('backHubBtn').onclick=()=>{ document.getElementById('app').classList.remove('active'); document.getElementById('hub').style.display='flex'; };
 document.getElementById('toggleSetupBtn').onclick=()=>{ setupMode=!setupMode; selected=null; targets=[]; document.getElementById('setupBox').classList.toggle('open',setupMode); document.getElementById('modeTitle').textContent=setupMode?'Свободная расстановка':'Игра с самим собой'; render(); };
 document.getElementById('toolErase').onclick=()=>{ setupTool.erase=true; (window._palItems||[]).forEach(x=>x.classList.remove('active')); };
-document.getElementById('toolStart').onclick=()=>{ state=startBoard(); history=[]; selected=null; targets=[]; lastEval={label:'Оценка позиции',tag:'+',sub:'Стартовая позиция'}; render(); };
-document.getElementById('toolClear').onclick=()=>{ state.board=Array(8).fill(null).map(()=>Array(8).fill(null)); history=[]; selected=null; targets=[]; lastEval={label:'Пустая доска',tag:'+',sub:'Расставьте фигуры'}; render(); };
+document.getElementById('toolStart').onclick=()=>{ state=startBoard(); history=[]; selected=null; targets=[]; lastEval={label:'Оценка позиции',tag:'✔',key:'good',sub:'Стартовая позиция'}; render(); };
+document.getElementById('toolClear').onclick=()=>{ state.board=Array(8).fill(null).map(()=>Array(8).fill(null)); history=[]; selected=null; targets=[]; lastEval={label:'Пустая доска',tag:'✔',key:'good',sub:'Расставьте фигуры'}; render(); };
 document.getElementById('turnWBtn').onclick=()=>{ state.turn='w'; render(); };
 document.getElementById('turnBBtn').onclick=()=>{ state.turn='b'; render(); };
-document.getElementById('applySetupBtn').onclick=()=>{ setupMode=false; history=[]; selected=null; targets=[]; document.getElementById('setupBox').classList.remove('open'); document.getElementById('modeTitle').textContent='Игра с самим собой'; lastEval={label:'Позиция готова',tag:'+',sub:'Делайте ходы'}; render(); };
+document.getElementById('applySetupBtn').onclick=()=>{ setupMode=false; history=[]; selected=null; targets=[]; document.getElementById('setupBox').classList.remove('open'); document.getElementById('modeTitle').textContent='Игра с самим собой'; lastEval={label:'Позиция готова',tag:'✔',key:'good',sub:'Делайте ходы'}; render(); };
 
-document.getElementById('resetBtn').onclick=()=>{ state=startBoard(); history=[]; selected=null; targets=[]; hintUci=null; lastEval={label:'Оценка позиции',tag:'+',sub:'Готово к игре'}; render(); };
+document.getElementById('resetBtn').onclick=()=>{ state=startBoard(); history=[]; selected=null; targets=[]; hintUci=null; lastEval={label:'Оценка позиции',tag:'✔',key:'good',sub:'Готово к игре'}; render(); };
 document.getElementById('undoBtn').onclick=()=>{ if(!history.length) return; history.pop(); state=startBoard(); for(const h of history) state=applyMove(state,h.move); selected=null; targets=[]; hintUci=null; render(); };
 document.getElementById('flipBtn').onclick=()=>{ flipped=!flipped; render(); };
 
@@ -1105,7 +1184,7 @@ document.getElementById('hintBtn').onclick=()=>{
     EngineManager.init();
     return;
   }
-  EngineManager.run(fenOf(state), 'go movetime 60', 260).then((res)=>{
+  EngineManager.run(fenOf(state), 'go movetime 60', 260, 1).then((res)=>{
     if(res && res.best && res.best !== '(none)'){
       hintUci = res.best;
       render();
