@@ -462,7 +462,7 @@
           <span id="modeTitle">Игра с самим собой</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
-          <button class="btn" id="sideToggleBtn" style="padding:4px 8px;font-size:12px;">⚪ Белые</button>
+          <button class="btn" id="sideToggleBtn" style="padding:4px 8px;font-size:12px;white-space:nowrap;">⚪ Белые</button>
           <div class="engine-pill">
             <span class="dot" id="sfDot"></span>
             <span id="sfLabel">SF 19</span>
@@ -482,7 +482,7 @@
       </div>
 
       <div class="status-line">
-        <span id="turnLabel">Ход белых</span>
+        <span id="turnLabel" style="white-space:nowrap;">Ход белых</span>
         <span id="hintLabel"></span>
       </div>
     </div>
@@ -659,7 +659,7 @@ function startBoard() {
     b[0][c] = { color:'b', type:back[c] };
     b[1][c] = { color:'b', type:'p' };
     b[6][c] = { color:'w', type:'p' };
-    b[7][c] = { color:'w', type:'back'[0] === 'b' ? 'r' : back[c] };
+    b[7][c] = { color:'w', type:back[c] };
   }
   return { board:b, turn:'w', castling:{wK:true,wQ:true,bK:true,bQ:true}, ep:null };
 }
@@ -1018,10 +1018,10 @@ function renderNow(){
     }
   }
 
-  const sideText = playerSide === 'w' ? 'Вы: ⚪ Белые' : 'Вы: ⚫ Чёрные';
+  const sideText = playerSide === 'w' ? 'Вы: Белые' : 'Вы: Чёрные';
   document.getElementById('turnLabel').textContent=`${st.text} · ${sideText}`;
   const sideBtn=document.getElementById('sideToggleBtn');
-  if(sideBtn) sideBtn.textContent = playerSide === 'w' ? '⚪ Белые' : '⚫ Чёрные';
+  if(sideBtn) sideBtn.textContent = playerSide === 'w' ? 'Белые' : 'Чёрные';
   document.getElementById('hintLabel').textContent=hintUci?`Подсказка: ${hintUci}`:'';
   drawHintArrow(hintUci);
 
