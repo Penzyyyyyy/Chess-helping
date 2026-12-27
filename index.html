@@ -525,6 +525,10 @@
         <button class="btn" id="undoBtn">Назад</button>
         <button class="btn" id="flipBtn">Перевернуть</button>
       </div>
+      <div class="row-2">
+        <button class="btn" id="copyFenBtn">Копировать FEN</button>
+        <button class="btn" id="copyPgnBtn">Копировать PGN</button>
+      </div>
 
       <div class="setup-box" id="setupBox">
         <div style="font-size:12px;font-weight:700;color:var(--text-muted);">Выберите фигуру и кликайте по доске</div>
@@ -1305,9 +1309,18 @@ function buildThreeHints(s, sfPvs){
     return loss > 0.05 && loss <= 0.18;
   }) || rest.find(x=>!goodItem || x.uci !== goodItem.uci) || null;
 
+  const used = new Set([bestUci]);
+  const pickDistinct = (cand, fallbackList) => {
+    if (cand && !used.has(cand.uci)) { used.add(cand.uci); return cand; }
+    const next = fallbackList.find(x => !used.has(x.uci));
+    if (next) { used.add(next.uci); return next; }
+    return null;
+  };
+  const g2 = pickDistinct(goodItem, ordered);
+  const g3 = pickDistinct(inaccItem, ordered.slice().reverse());
   const out = [{ uci: bestUci, role: 'best', label: 'Лучший ход' }];
-  if(goodItem) out.push({ uci: goodItem.uci, role: 'good', label: 'Хороший ход (не лучший)' });
-  if(inaccItem) out.push({ uci: inaccItem.uci, role: 'inacc', label: 'Неточный ход' });
+  if(g2) out.push({ uci: g2.uci, role: 'good', label: 'Хороший ход (не лучший)' });
+  if(g3) out.push({ uci: g3.uci, role: 'inacc', label: 'Неточный ход' });
   return out;
 }
 
@@ -1329,6 +1342,30 @@ document.getElementById('hintBtn').onclick=()=>{
     }
   });
 };
+
+
+function buildPgn(){
+  if(!history.length) return '[Event "Helping_chess"]\n\n*';
+  let out = '[Event "Helping_chess"]\n\n';
+  for(let i=0;i<history.length;i+=2){
+    out += `${i/2+1}. ${history[i].uci}`;
+    if(history[i+1]) out += ` ${history[i+1].uci}`;
+    out += ' ';
+  }
+  return out.trim();
+}
+function copyText(txt, btn, label){
+  const done = ()=>{ if(!btn) return; const prev=btn.textContent; btn.textContent=label; setTimeout(()=>{ btn.textContent=prev; }, 1100); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>{ fallbackCopy(txt); done(); });
+  } else { fallbackCopy(txt); done(); }
+}
+function fallbackCopy(txt){
+  const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); }catch{} document.body.removeChild(ta);
+}
+document.getElementById('copyFenBtn').onclick=(e)=>copyText(fenOf(state), e.currentTarget, 'FEN скопирован');
+document.getElementById('copyPgnBtn').onclick=(e)=>copyText(buildPgn(), e.currentTarget, 'PGN скопирован');
 
 buildPalette();
 EngineManager.init();
