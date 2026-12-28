@@ -102,7 +102,7 @@
       width: 100%;
       aspect-ratio: 1 / 1;
       border-radius: 4px;
-      overflow: hidden;
+      overflow: visible;
       box-shadow: 0 8px 24px rgba(0,0,0,0.45);
       user-select: none;
       transition: box-shadow 240ms ease;
@@ -208,6 +208,72 @@
     .pill-check { background: rgba(220, 38, 38, 0.95); }
     .pill-mate  { background: rgba(142, 68, 173, 0.96); }
     .pill-draw  { background: rgba(100, 116, 139, 0.96); }
+
+    /* Chess.com style badges & king animations */
+    .sq.mate-loser { background: rgba(235, 87, 87, 0.88) !important; }
+    .sq.mate-winner { background: rgba(129, 182, 76, 0.65) !important; }
+    @keyframes kingFall {
+      0%   { transform: rotate(0deg) scale(1); }
+      35%  { transform: rotate(12deg) scale(1.06); }
+      100% { transform: rotate(90deg) translate(6%, 8%) scale(0.95); }
+    }
+    @keyframes badgePop {
+      0%   { transform: scale(0.2) translateY(8px); opacity: 0; }
+      65%  { transform: scale(1.12) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    @keyframes badgeFloat {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-2px); }
+    }
+    .piece-img.fallen {
+      animation: kingFall 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .king-badge-wrap {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      overflow: visible;
+    }
+    .king-badge-pill {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.2;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+      animation: badgePop 0.38s cubic-bezier(0.2, 1.4, 0.4, 1) both, badgeFloat 1.8s ease-in-out 0.4s infinite;
+    }
+    .king-badge-pill.win { color: #81b64c; }
+    .king-badge-pill.lose { color: #ca3431; }
+    .king-badge-pill.draw { color: #7f8c8d; }
+    .king-badge-icon {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.38);
+      animation: badgePop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    }
+    .king-badge-icon.win { background: #81b64c; }
+    .king-badge-icon.lose { background: #e74c3c; }
+    .king-badge-icon.draw { background: #95a5a6; }
 
     .coord {
       position: absolute;
@@ -947,6 +1013,7 @@ function ensureBoardPool(){
     const cf=document.createElement('span'); cf.className='coord f'; sq.appendChild(cf);
     const img=document.createElement('img'); img.className='piece-img'; img.decoding='async'; img.referrerPolicy='no-referrer'; img.style.display='none'; sq.appendChild(img);
     const mk=document.createElement('div'); mk.style.display='none'; sq.appendChild(mk);
+    const kb=document.createElement('div'); kb.className='king-badge-wrap'; kb.style.display='none'; sq.appendChild(kb);
     boardEl.appendChild(sq);
   }
 }
@@ -1003,6 +1070,7 @@ function renderNow(){
   const lastKey=lastEntry?lastEntry.key:'good';
   const st=positionStatus(state);
   const kingPos=(st.type==='check'||st.type==='checkmate')?findKing(state,state.turn):null;
+  const winKingPos=(st.type==='checkmate')?findKing(state,state.turn==='w'?'b':'w'):null;
   const targetMap=new Map();
   if(!setupMode) for(const m of targets) targetMap.set(m.tr*8+m.tc,m);
 
@@ -1019,12 +1087,15 @@ function renderNow(){
     const isLastSq=!setupMode&&last&&((last.fr===r&&last.fc===c)||(last.tr===r&&last.tc===c));
     let cls='sq '+(isLight?'light':'dark')+' solid';
     if(selected&&selected.r===r&&selected.c===c) cls+=' sel';
-    if(kingPos&&kingPos.r===r&&kingPos.c===c) cls+=(st.type==='checkmate'?' checkmate':' check');
+    const isLoseKing = st.type==='checkmate' && kingPos && kingPos.r===r && kingPos.c===c;
+    const isWinKing  = st.type==='checkmate' && winKingPos && winKingPos.r===r && winKingPos.c===c;
+    if(kingPos&&kingPos.r===r&&kingPos.c===c) cls+=(st.type==='checkmate'?' mate-loser':' check');
+    if(isWinKing) cls+=' mate-winner';
     if(!kingPos&&st.type==='stalemate') cls+=' stalemate';
     if(sq.className!==cls) sq.className=cls;
     sq.onclick=()=>onSqClick(r,c);
 
-    const tint=sq.children[0], cr=sq.children[1], cf=sq.children[2], img=sq.children[3], mk=sq.children[4];
+    const tint=sq.children[0], cr=sq.children[1], cf=sq.children[2], img=sq.children[3], mk=sq.children[4], kb=sq.children[5];
     if(isLastSq){
       const tCls='eval-tint '+tintClass(lastKey);
       if(tint.className!==tCls) tint.className=tCls;
@@ -1043,8 +1114,24 @@ function renderNow(){
       const url=pieceUrl(p.color,p.type);
       if(img.dataset.src!==url){ img.dataset.src=url; img.src=url; }
       if(img.style.display!=='block') img.style.display='block';
-    } else if(img.style.display!=='none'){
-      img.style.display='none';
+      img.classList.toggle('fallen', Boolean(isLoseKing));
+    } else {
+      img.classList.remove('fallen');
+      if(img.style.display!=='none') img.style.display='none';
+    }
+
+    if(isLoseKing){
+      kb.style.display='block';
+      kb.innerHTML='<div class="king-badge-pill lose">Мат</div><div class="king-badge-icon lose">♚</div>';
+    } else if(isWinKing){
+      kb.style.display='block';
+      kb.innerHTML='<div class="king-badge-pill win">Победа</div><div class="king-badge-icon win">♛</div>';
+    } else if(st.type==='stalemate' && p && p.type==='k'){
+      kb.style.display='block';
+      kb.innerHTML='<div class="king-badge-pill draw">Пат</div><div class="king-badge-icon draw">½</div>';
+    } else if(kb.style.display!=='none'){
+      kb.style.display='none';
+      kb.innerHTML='';
     }
 
     const hit=!setupMode&&targetMap.has(r*8+c);
@@ -1136,7 +1223,7 @@ function doMove(m){
   selected=null; targets=[]; hintUci=null; hintSet=[];
   render();
 
-  if(stAfter.type==='checkmate') triggerStatusAnim('checkmate', stAfter.text.toUpperCase());
+  // Chess.com-style badges ('Мат' / 'Победа') appear directly over the kings
   else if(stAfter.type==='stalemate') triggerStatusAnim('stalemate', 'ПАТ');
   else if(stAfter.type==='check') triggerStatusAnim('check', 'ШАХ');
 
