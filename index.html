@@ -1224,7 +1224,7 @@ function doMove(m){
   render();
 
   // Chess.com-style badges ('Мат' / 'Победа') appear directly over the kings
-  else if(stAfter.type==='stalemate') triggerStatusAnim('stalemate', 'ПАТ');
+  if(stAfter.type==='stalemate') triggerStatusAnim('stalemate', 'ПАТ');
   else if(stAfter.type==='check') triggerStatusAnim('check', 'ШАХ');
 
   if(stAfter.type==='checkmate'||stAfter.type==='stalemate') return;
